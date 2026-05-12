@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.uv_cache/
+
+# Env
+.env
+
+# Audit logs
+logs/
+
+# IDE
+.vscode/
+.idea/
+
+# RAG artifacts
+vector_index/
+.cache/
+docs/policies/*.pdf
+!docs/policies/.gitkeep
