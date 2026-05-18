@@ -105,18 +105,16 @@ class TestUpdateCandidateOverride:
         monkeypatch.setenv("CANDIDATE_STORE_DIR", str(tmp_path))
         today_iso = date.today().isoformat() + "T08:00:00+00:00"
         save_candidate(_make_record(candidate_id="ov-id", received_at=today_iso))
-        ok = update_candidate_override("ov-id", "Phù hợp", "Sau khi xem portfolio", days=7)
-        assert ok is True
-        rec = get_candidate_by_id("ov-id", days=7)
+        rec = update_candidate_override("ov-id", "Phù hợp", "Sau khi xem portfolio", days=7)
         assert rec is not None
         assert rec.hr_overridden is True
         assert rec.override_classification == "Phù hợp"
         assert rec.override_reason == "Sau khi xem portfolio"
 
-    def test_override_returns_false_for_unknown_id(self, tmp_path, monkeypatch):
+    def test_override_returns_none_for_unknown_id(self, tmp_path, monkeypatch):
         monkeypatch.setenv("CANDIDATE_STORE_DIR", str(tmp_path))
-        ok = update_candidate_override("ghost-id", "Phù hợp", "", days=7)
-        assert ok is False
+        result = update_candidate_override("ghost-id", "Phù hợp", "", days=7)
+        assert result is None
 
     def test_override_preserves_other_records(self, tmp_path, monkeypatch):
         monkeypatch.setenv("CANDIDATE_STORE_DIR", str(tmp_path))

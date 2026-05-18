@@ -154,15 +154,10 @@ class TestOverrideCommand:
         tc = _make_turn_context()
         tc.activity.text = "/override cand-1 Phù hợp Sau khi xem portfolio"
         # Patch the store functions used by bot
-        with patch("agents.recruitbot.bot.update_candidate_override", return_value=True):
-            with patch(
-                "agents.recruitbot.bot.get_candidate_by_id",
-                return_value=_make_prev_record(),
-            ):
-                import re as _re
-                from agents.recruitbot.bot import _OVERRIDE_CMD
-                m = _OVERRIDE_CMD.match("/override cand-1 Phù hợp Sau khi xem portfolio")
-                await bot._handle_override_command(tc, m)
+        with patch("agents.recruitbot.bot.update_candidate_override", return_value=_make_prev_record()):
+            from agents.recruitbot.bot import _OVERRIDE_CMD
+            m = _OVERRIDE_CMD.match("/override cand-1 Phù hợp Sau khi xem portfolio")
+            await bot._handle_override_command(tc, m)
 
         full_reply = _collect_replies(tc)
         assert "override" in full_reply.lower() or "✅" in full_reply
@@ -175,7 +170,7 @@ class TestOverrideCommand:
         bot = RecruitBot()
         tc = _make_turn_context()
         tc.activity.text = "/override ghost-id Phù hợp"
-        with patch("agents.recruitbot.bot.update_candidate_override", return_value=False):
+        with patch("agents.recruitbot.bot.update_candidate_override", return_value=None):
             from agents.recruitbot.bot import _OVERRIDE_CMD
             m = _OVERRIDE_CMD.match("/override ghost-id Phù hợp")
             await bot._handle_override_command(tc, m)

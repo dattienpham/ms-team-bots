@@ -1,9 +1,12 @@
 """aiohttp server hosting RecruitBot — listens at /api/messages."""
 import asyncio
+import logging
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+
+_log = logging.getLogger("recruitbot")
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -25,6 +28,13 @@ ADAPTER = BotFrameworkAdapter(BotFrameworkAdapterSettings(
     app_id=_APP_ID,
     app_password=_APP_PASSWORD,
 ))
+
+
+async def _on_error(context, error: Exception):
+    _log.exception("turn error: %s", type(error).__name__)
+
+
+ADAPTER.on_turn_error = _on_error
 BOT = RecruitBot()
 
 _VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -34,10 +44,12 @@ _DIGEST_HOUR = 8  # 08:00 Vietnam time
 async def messages_handler(req: web.Request) -> web.Response:
     if "application/json" not in (req.headers.get("Content-Type") or ""):
         return web.Response(status=415)
-    body = await req.json()
-    activity = Activity().deserialize(body)
     auth_header = req.headers.get("Authorization", "")
-    response = await ADAPTER.process_activity(activity, auth_header, BOT.on_turn)
+    try:
+        response = await ADAPTER.process_activity(req, auth_header, BOT.on_turn)
+    except Exception as e:
+        _log.exception("process_activity error: %s", type(e).__name__)
+        return web.Response(status=500, text="Internal server error")
     if response:
         return web.json_response(data=response.body, status=response.status)
     return web.Response(status=201)
@@ -52,7 +64,6 @@ def _seconds_until_next_digest() -> float:
     now = datetime.now(_VN_TZ)
     target = now.replace(hour=_DIGEST_HOUR, minute=0, second=0, microsecond=0)
     if now >= target:
-        from datetime import timedelta
         target += timedelta(days=1)
     return (target - now).total_seconds()
 

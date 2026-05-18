@@ -21,7 +21,6 @@ from botbuilder.schema import ConversationReference
 from agents.recruitbot.candidate_store import (
     CandidateRecord,
     find_duplicate,
-    get_candidate_by_id,
     save_candidate,
     update_candidate_override,
 )
@@ -313,10 +312,9 @@ class RecruitBot(ActivityHandler):
         candidate_id = match.group(1).strip()
         new_classification = match.group(2).strip()
         reason = (match.group(3) or "").strip()
-        ok = update_candidate_override(candidate_id, new_classification, reason)
-        if ok:
-            rec = get_candidate_by_id(candidate_id)
-            name = rec.candidate_name if rec else candidate_id
+        rec = update_candidate_override(candidate_id, new_classification, reason)
+        if rec:
+            name = rec.candidate_name or candidate_id
             reply = (
                 f"✅ Đã override: **{name}** → **{new_classification}**"
                 + (f"\nLý do: {reason}" if reason else "")
@@ -453,8 +451,8 @@ class RecruitBot(ActivityHandler):
         text = get_yesterday_digest()
         for ref in list(_hr_conv_refs.values()):
             try:
-                async def _callback(tc: TurnContext) -> None:
-                    await tc.send_activity(MessageFactory.text(text))
+                async def _callback(tc: TurnContext, _text: str = text) -> None:
+                    await tc.send_activity(MessageFactory.text(_text))
                 await adapter.continue_conversation(ref, _callback, app_id)
             except Exception as e:
                 print(f"[digest] failed to send to conversation: {e}")

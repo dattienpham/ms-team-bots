@@ -1,6 +1,7 @@
 """JSONL-backed candidate record store."""
 import json
 import os
+import tempfile
 from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -83,8 +84,8 @@ def update_candidate_override(
     new_classification: str,
     reason: str,
     days: int = 30,
-) -> bool:
-    """Rewrite the JSONL line for a candidate with override fields. Returns True if found."""
+) -> CandidateRecord | None:
+    """Rewrite the JSONL line for a candidate with override fields. Returns updated record or None."""
     today = date.today()
     for i in range(days):
         target_date = today - timedelta(days=i)
@@ -93,7 +94,7 @@ def update_candidate_override(
             continue
         lines = file_path.read_text(encoding="utf-8").splitlines(keepends=True)
         new_lines = []
-        found = False
+        updated: CandidateRecord | None = None
         for line in lines:
             stripped = line.strip()
             if not stripped:
@@ -109,10 +110,19 @@ def update_candidate_override(
                 data["override_classification"] = new_classification
                 data["override_reason"] = reason
                 new_lines.append(json.dumps(data, ensure_ascii=False) + "\n")
-                found = True
+                try:
+                    updated = CandidateRecord(**data)
+                except TypeError:
+                    pass
             else:
                 new_lines.append(line)
-        if found:
-            file_path.write_text("".join(new_lines), encoding="utf-8")
-            return True
-    return False
+        if updated is not None:
+            content = "".join(new_lines)
+            with tempfile.NamedTemporaryFile(
+                "w", dir=file_path.parent, delete=False, suffix=".tmp", encoding="utf-8"
+            ) as f:
+                f.write(content)
+                tmp = Path(f.name)
+            os.replace(tmp, file_path)
+            return updated
+    return None
