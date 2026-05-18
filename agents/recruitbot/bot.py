@@ -142,6 +142,9 @@ def _format_screening_result(result, cv_filename: str, job_id: str) -> str:
             f"💰 **Mức lương tham khảo:** {result.salary_suggestion}",
             f"_{result.salary_reasoning}_",
         ]
+    if result.red_flags:
+        lines += ["", "⚠️ **Dấu hiệu cần chú ý:**"]
+        lines += [f"• {flag}" for flag in result.red_flags]
     lines += [
         "",
         "---",
@@ -424,6 +427,7 @@ class RecruitBot(ActivityHandler):
             source="upload",
             received_at=datetime.now(timezone.utc).isoformat(),
             cv_filename=cv_filename,
+            red_flags=result.red_flags,
         )
         save_candidate(record)
 

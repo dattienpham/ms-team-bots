@@ -150,3 +150,61 @@ class TestScoreCv:
     async def test_empty_jd_raises(self):
         with pytest.raises(ValueError, match="JD text is empty"):
             await score_cv("CV", "  ")
+
+
+class TestRedFlags:
+    def _base_response(self, red_flags) -> str:
+        return json.dumps({
+            "candidate_name": "A",
+            "candidate_email": "",
+            "candidate_phone": "",
+            "years_experience": 3,
+            "level": "mid",
+            "scores": {
+                "experience": {"score": 7, "reasoning": ""},
+                "hard_skills": {"score": 7, "reasoning": ""},
+                "education": {"score": 7, "reasoning": ""},
+                "language": {"score": 7, "reasoning": ""},
+                "culture": {"score": 7, "reasoning": ""},
+            },
+            "summary": "OK",
+            "salary_suggestion": "",
+            "salary_reasoning": "",
+            "red_flags": red_flags,
+        })
+
+    @pytest.mark.asyncio
+    async def test_red_flags_populated_from_llm_response(self):
+        flags = ["Nhảy việc: 3 công ty trong 2 năm (TB 8 tháng)", "Gap 5 tháng 01/2023–05/2023"]
+        with patch("agents.recruitbot.cv_scorer.send_chat", new=AsyncMock(return_value=self._base_response(flags))):
+            result = await score_cv("CV", "JD")
+        assert result.red_flags == flags
+
+    @pytest.mark.asyncio
+    async def test_red_flags_empty_list_when_no_issues(self):
+        with patch("agents.recruitbot.cv_scorer.send_chat", new=AsyncMock(return_value=self._base_response([]))):
+            result = await score_cv("CV", "JD")
+        assert result.red_flags == []
+
+    @pytest.mark.asyncio
+    async def test_red_flags_defaults_to_empty_when_field_missing(self):
+        response = json.dumps({
+            "candidate_name": "B",
+            "candidate_email": "",
+            "candidate_phone": "",
+            "years_experience": 2,
+            "level": "junior",
+            "scores": {
+                "experience": {"score": 5, "reasoning": ""},
+                "hard_skills": {"score": 5, "reasoning": ""},
+                "education": {"score": 5, "reasoning": ""},
+                "language": {"score": 5, "reasoning": ""},
+                "culture": {"score": 5, "reasoning": ""},
+            },
+            "summary": "OK",
+            "salary_suggestion": "",
+            "salary_reasoning": "",
+        })
+        with patch("agents.recruitbot.cv_scorer.send_chat", new=AsyncMock(return_value=response)):
+            result = await score_cv("CV", "JD")
+        assert result.red_flags == []

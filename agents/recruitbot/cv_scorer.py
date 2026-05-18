@@ -2,7 +2,7 @@
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from shared.anthropic_client import send_chat
@@ -37,6 +37,7 @@ class ScoringResult:
     summary: str
     salary_suggestion: str = ""
     salary_reasoning: str = ""
+    red_flags: list[str] = field(default_factory=list)
 
 
 def _classify(total: float) -> Classification:
@@ -101,4 +102,5 @@ async def score_cv(cv_text: str, jd_text: str) -> ScoringResult:
         summary=data.get("summary", ""),
         salary_suggestion=data.get("salary_suggestion", "") if classification == "Phù hợp" else "",
         salary_reasoning=data.get("salary_reasoning", "") if classification == "Phù hợp" else "",
+        red_flags=data.get("red_flags", []),
     )

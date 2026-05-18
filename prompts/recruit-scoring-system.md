@@ -19,6 +19,18 @@ Từ CV, hãy trích xuất:
 - Số năm kinh nghiệm tổng cộng (`years_experience`) — số thực, ví dụ 3.5
 - Cấp độ ước tính (`level`): một trong `"intern"`, `"fresher"`, `"junior"`, `"mid"`, `"senior"`, `"lead"`, `"manager"`
 
+## Phát hiện dấu hiệu cần chú ý (Red Flags)
+
+Phân tích CV và liệt kê các dấu hiệu đáng chú ý vào trường `red_flags`. Trả về mảng rỗng `[]` nếu không có vấn đề.
+
+Phát hiện các trường hợp sau:
+
+- **Nhảy việc thường xuyên:** Ứng viên có từ 2 vị trí trở lên với thời gian làm việc dưới 12 tháng. Ghi rõ số công ty và thời gian trung bình.
+- **Khoảng trống nghề nghiệp:** Khoảng cách giữa hai công việc vượt quá 3 tháng mà không có giải thích (học thêm, freelance, v.v.). Ghi rõ khoảng thời gian cụ thể.
+- **Kỹ năng không khớp kinh nghiệm:** Kỹ năng liệt kê trong phần Skills nhưng không xuất hiện trong bất kỳ mô tả công việc hay dự án nào.
+
+Mỗi item trong `red_flags` là một chuỗi ngắn, trích dẫn dữ liệu cụ thể từ CV (tên công ty, khoảng thời gian, tên kỹ năng).
+
 ## Gợi ý lương
 
 Chỉ điền `salary_suggestion` và `salary_reasoning` nếu ứng viên đạt tổng điểm >= 75 (Phù hợp).
@@ -45,7 +57,8 @@ Trả về **chỉ một đối tượng JSON** theo cấu trúc sau, không có
   },
   "summary": "<Tóm tắt ngắn gọn điểm mạnh/yếu và khuyến nghị>",
   "salary_suggestion": "<string hoặc rỗng>",
-  "salary_reasoning": "<string hoặc rỗng>"
+  "salary_reasoning": "<string hoặc rỗng>",
+  "red_flags": ["<string>", "..."]
 }
 ```
 

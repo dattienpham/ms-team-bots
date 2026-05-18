@@ -2,7 +2,7 @@
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -25,6 +25,7 @@ class CandidateRecord:
     hr_overridden: bool = False
     override_classification: str = ""
     override_reason: str = ""
+    red_flags: list = field(default_factory=list)
 
 
 def _store_dir() -> Path:
