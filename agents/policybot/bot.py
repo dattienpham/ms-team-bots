@@ -1,16 +1,15 @@
 """PolicyBot state machine + Bot Framework ActivityHandler.
 
-LLM-driven smart triage: 1 LLM call/turn, parse [TAG] from response,
-route to ANSWER/CLARIFY/CONFIRM/ESCALATE.
+Claude replies in natural language. Bot detects hidden <!--ESCALATE-->
+marker to route into escalation flow; all other responses display as-is.
 """
 import asyncio
 import os
-import re
 import time
 from typing import Literal, TypedDict
 
 from botbuilder.core import ActivityHandler, MessageFactory, TurnContext
-from botbuilder.schema import ChannelAccount
+from botbuilder.schema import Activity, ChannelAccount
 
 from shared.anthropic_client import send_chat
 from shared.audit_log import write_escalation_log
@@ -20,6 +19,7 @@ from shared.conversation_log import (
     get_log,
     ChatRole,
 )
+from shared.personal_data_detector import is_personal_data_question
 from shared.ticket_service import send_ticket_to_hr
 from agents.policybot.welcome_message import WELCOME_MESSAGE
 
@@ -44,7 +44,7 @@ SKIP_INPUTS = {"bỏ qua", "bo qua", "skip", "pass"}
 
 PENDING_ESCALATION_TTL_SECONDS = 5 * 60
 
-LlmAction = Literal["ANSWER", "CLARIFY", "CONFIRM", "ESCALATE"]
+LlmAction = Literal["ANSWER", "ESCALATE"]
 ConfirmResult = Literal["yes", "no", "skip", "other"]
 
 
@@ -72,27 +72,24 @@ _conversation_locks: dict[str, asyncio.Lock] = {}
 
 
 def _conv_lock(conversation_id: str) -> asyncio.Lock:
-    lock = _conversation_locks.get(conversation_id)
-    if lock is None:
-        lock = asyncio.Lock()
-        _conversation_locks[conversation_id] = lock
-    return lock
+    return _conversation_locks.setdefault(conversation_id, asyncio.Lock())
 
 
 # ===== Pure helpers =====
 
-_TAG_PATTERN = re.compile(r"^\s*\[(ANSWER|CLARIFY|CONFIRM|ESCALATE)\]\s*", re.IGNORECASE)
+_ESCALATE_MARKER = "<!--ESCALATE-->"
 
 
 def parse_llm_reply(raw: str) -> ParsedLlmReply:
-    """Parse leading [TAG] from LLM response. Default to ANSWER if no tag."""
-    m = _TAG_PATTERN.match(raw)
-    if not m:
-        return {"action": "ANSWER", "body": raw.strip()}
-    return {
-        "action": m.group(1).upper(),  # type: ignore[typeddict-item]
-        "body": raw[m.end():].strip(),
-    }
+    """Detect hidden <!--ESCALATE--> marker. Default to ANSWER if absent.
+
+    Marker is always expected at the very end (per system prompt), but
+    strip all occurrences defensively in case the LLM deviates.
+    """
+    if _ESCALATE_MARKER in raw:
+        body = raw.replace(_ESCALATE_MARKER, "").strip()
+        return {"action": "ESCALATE", "body": body}
+    return {"action": "ANSWER", "body": raw.strip()}
 
 
 def normalize_confirm_input(text: str) -> ConfirmResult:
@@ -169,34 +166,6 @@ class PolicyBot(ActivityHandler):
     ) -> None:
         lower = user_message.lower()
 
-        # ===== Commands =====
-        if lower == "/reset":
-            clear_log(conversation_id)
-            _pending_escalation.pop(conversation_id, None)
-            await turn_context.send_activity(
-                "Đã reset cuộc trò chuyện. Bạn có thể bắt đầu câu hỏi mới."
-            )
-            return
-
-        if lower == "/ticket":
-            await self._handle_ticket_command(conversation_id, user_name, turn_context)
-            return
-
-        if lower.startswith("/direct "):
-            question = user_message[len("/direct "):].strip()
-            if not question:
-                await turn_context.send_activity("Cú pháp: `/direct <câu hỏi>`")
-                return
-            _pending_escalation.pop(conversation_id, None)
-            add_entry(
-                conversation_id,
-                "user",
-                f"{question}\n\n(Hệ thống: user dùng /direct, hãy trả lời thẳng — "
-                "không [CLARIFY], không [CONFIRM])",
-            )
-            await self._call_llm_and_route(conversation_id, turn_context)
-            return
-
         # ===== TTL drop for stale escalation =====
         stale = _pending_escalation.get(conversation_id)
         if stale and time.time() - stale["createdAt"] > PENDING_ESCALATION_TTL_SECONDS:
@@ -219,12 +188,23 @@ class PolicyBot(ActivityHandler):
             if result in ("no", "skip"):
                 _pending_escalation.pop(conversation_id, None)
                 await turn_context.send_activity(
-                    "OK, nếu cần hỗ trợ sau này, bạn có thể gõ **/ticket** "
+                    "OK, nếu cần hỗ trợ sau này, bạn có thể nhắn \"gửi HR\" "
                     "bất kỳ lúc nào."
                 )
                 return
             # Other: drop pending, treat as new message
             _pending_escalation.pop(conversation_id, None)
+
+        # ===== BR-13: personal data hard-block (pre-LLM gate) =====
+        if is_personal_data_question(user_message):
+            add_entry(conversation_id, "user", user_message)
+            await self._propose_escalation(
+                conversation_id,
+                "Câu hỏi liên quan đến dữ liệu cá nhân của bạn (lương, phép, BHXH…). "
+                "Mình không có quyền truy cập thông tin này — bạn có muốn mình chuyển yêu cầu đến HR không?",
+                turn_context,
+            )
+            return
 
         # ===== Default: log + LLM + route =====
         add_entry(conversation_id, "user", user_message)
@@ -235,7 +215,7 @@ class PolicyBot(ActivityHandler):
         conversation_id: str,
         turn_context: TurnContext,
     ) -> None:
-        await turn_context.send_activity({"type": "typing"})
+        await turn_context.send_activity(Activity(type="typing"))
 
         log = get_log(conversation_id)
         history = build_llm_history(log)
@@ -266,7 +246,7 @@ class PolicyBot(ActivityHandler):
             return
 
         parsed = parse_llm_reply(reply)
-        add_entry(conversation_id, "bot", reply)
+        add_entry(conversation_id, "bot", parsed["body"])
 
         if parsed["action"] == "ESCALATE":
             await self._propose_escalation(conversation_id, parsed["body"], turn_context)
@@ -289,58 +269,7 @@ class PolicyBot(ActivityHandler):
             "botReply": reason_from_llm,
             "createdAt": time.time(),
         }
-        prompt_text = (
-            f"{reason_from_llm}\n\n---\n\n"
-            "Bạn có muốn gửi yêu cầu cho HR để hỗ trợ trực tiếp không? "
-            "(**Có** / **Không**)"
-        )
-        await turn_context.send_activity(MessageFactory.text(prompt_text))
-
-    async def _handle_ticket_command(
-        self,
-        conversation_id: str,
-        user_name: str,
-        turn_context: TurnContext,
-    ) -> None:
-        pending = _pending_escalation.pop(conversation_id, None)
-        if pending:
-            await self._create_ticket(
-                conversation_id,
-                user_name,
-                pending["userQuestion"],
-                pending["botReply"],
-                turn_context,
-            )
-            return
-
-        log = get_log(conversation_id)
-        last_user = next(
-            (
-                e
-                for e in reversed(log)
-                if e["role"] == "user" and e["text"].strip().lower() != "/ticket"
-            ),
-            None,
-        )
-        last_bot = next(
-            (e for e in reversed(log) if e["role"] in ("bot", "answer")),
-            None,
-        )
-
-        if last_user:
-            await self._create_ticket(
-                conversation_id,
-                user_name,
-                last_user["text"],
-                last_bot["text"] if last_bot else "(Bot chưa trả lời)",
-                turn_context,
-            )
-            return
-
-        await turn_context.send_activity(
-            "Bạn muốn gửi yêu cầu gì cho HR? Hãy nhập câu hỏi/mô tả vấn đề trước, "
-            "sau đó gõ **/ticket** để gửi."
-        )
+        await turn_context.send_activity(MessageFactory.text(reason_from_llm))
 
     async def _create_ticket(
         self,

@@ -1,0 +1,2158 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UC-PB-01 — Policy Supporting Chatbot</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #11182a;
+      --panel-2: #151f34;
+      --text: #e7edf7;
+      --muted: #9fb0c7;
+      --line: #27344f;
+      --accent: #63e6be;
+      --accent-2: #8ab4ff;
+      --warn: #ffd166;
+      --danger: #ff7b7b;
+      --shadow: 0 18px 40px rgba(0, 0, 0, .35);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.58;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .toc {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      background: #0e1526;
+      padding: 22px 16px;
+    }
+
+    .toc-title {
+      font-weight: 760;
+      font-size: 15px;
+      margin: 0 0 4px;
+    }
+
+    .toc-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 18px;
+    }
+
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 7px 9px;
+      margin: 2px 0;
+      font-size: 13px;
+    }
+
+    .toc a:hover,
+    .toc a:focus {
+      background: #182238;
+      color: var(--text);
+      outline: none;
+    }
+
+    .toc .level-1 {
+      color: var(--text);
+      font-weight: 760;
+      margin-top: 10px;
+    }
+
+    .toc .level-2 {
+      padding-left: 14px;
+    }
+
+    .toc .level-3 {
+      padding-left: 28px;
+      font-size: 12px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 42px clamp(22px, 4vw, 64px) 80px;
+    }
+
+    .doc {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      line-height: 1.2;
+      scroll-margin-top: 24px;
+    }
+
+    h1 {
+      font-size: 34px;
+      margin: 0 0 14px;
+    }
+
+    h2 {
+      font-size: 25px;
+      margin: 42px 0 18px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    h3 {
+      font-size: 19px;
+      margin: 28px 0 14px;
+      color: #dce8ff;
+    }
+
+    h4 {
+      margin: 18px 0 10px;
+      font-size: 16px;
+      color: var(--accent-2);
+    }
+
+    p {
+      color: #d8e2f1;
+      margin: 10px 0 14px;
+    }
+
+    blockquote {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-left: 3px solid var(--accent);
+      background: #101a2c;
+      color: #dce8ff;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 30px 0;
+    }
+
+    code {
+      background: #0a1222;
+      border: 1px solid #22304a;
+      border-radius: 6px;
+      padding: 1px 5px;
+      color: #d8f7ff;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: .92em;
+    }
+
+    pre {
+      background: #07101f;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      overflow: auto;
+    }
+
+    pre code {
+      border: 0;
+      padding: 0;
+      background: transparent;
+    }
+
+    ul,
+    ol {
+      padding-left: 22px;
+      color: #d8e2f1;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      margin: 16px 0 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 10px 12px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1a2540;
+      color: #f3f7ff;
+      font-weight: 740;
+      text-align: left;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:last-child,
+    th:last-child {
+      border-right: 0;
+    }
+
+    td {
+      color: #dbe5f3;
+    }
+
+    strong {
+      color: #f3f7ff;
+    }
+
+    em {
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-must {
+      background: #1a3a2a;
+      color: #63e6be;
+      border: 1px solid #63e6be;
+    }
+
+    .badge-should {
+      background: #1a2a3a;
+      color: #8ab4ff;
+      border: 1px solid #8ab4ff;
+    }
+
+    .badge-could {
+      background: #2a2a1a;
+      color: #ffd166;
+      border: 1px solid #ffd166;
+    }
+
+    .badge-tbd {
+      background: #2a1a1a;
+      color: #ff7b7b;
+      border: 1px solid #ff7b7b;
+    }
+
+    .badge-phase1 {
+      background: #1a3a2a;
+      color: #63e6be;
+      border: 1px solid #63e6be;
+    }
+
+    .badge-phase2 {
+      background: #1a2a3a;
+      color: #8ab4ff;
+      border: 1px solid #8ab4ff;
+    }
+
+    .badge-done {
+      background: #1a3a2a;
+      color: #63e6be;
+      border: 1px solid #63e6be;
+    }
+
+    .llm-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .llm-answer {
+      background: #1a3a2a;
+      color: #63e6be;
+      border: 1px solid #63e6be;
+    }
+
+    .llm-clarify {
+      background: #2a2a1a;
+      color: #ffd166;
+      border: 1px solid #ffd166;
+    }
+
+    .llm-confirm {
+      background: #1a2a3a;
+      color: #8ab4ff;
+      border: 1px solid #8ab4ff;
+    }
+
+    .llm-escalate {
+      background: #2a1a1a;
+      color: #ff7b7b;
+      border: 1px solid #ff7b7b;
+    }
+
+    .diagram-card {
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .diagram-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #131d31;
+    }
+
+    .diagram-head h4 {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .diagram-head p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .zoom-controls {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .zoom-controls button {
+      width: 38px;
+      height: 32px;
+      border: 1px solid #34435f;
+      background: #0b1425;
+      color: var(--text);
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .zoom-controls button:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .diagram-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+
+    .diagram-viewport {
+      overflow: auto;
+      min-height: 260px;
+      background: #081121;
+      padding: 18px;
+    }
+
+    .diagram-canvas {
+      transform-origin: 0 0;
+      transition: transform .16s ease;
+      width: max-content;
+    }
+
+    .take-note {
+      border-left: 1px solid var(--line);
+      background: #101a2c;
+      padding: 16px;
+      color: #dce8ff;
+      font-size: 13px;
+    }
+
+    .take-note strong {
+      color: var(--warn);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .take-note ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    @media(max-width:980px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .toc {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      main {
+        padding: 24px 16px 52px;
+      }
+
+      .diagram-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .take-note {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <nav class="toc" id="toc" aria-label="Mục lục">
+      <p class="toc-title">UC-PB-01</p>
+      <p class="toc-subtitle">PolicyBot · MS Teams Chatbot</p>
+    </nav>
+    <main>
+      <article class="doc" id="spec">
+
+        <h1>Policy Supporting Chatbot</h1>
+        <p style="color:var(--muted);font-size:14px;">Use Case Spec · Version 0.5 · 2026-06-26 · Approved by: IT / AIQ
+          Team</p>
+        <hr />
+
+        <!-- Version Control -->
+        <h2 id="version-control">Version Control</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:10%">Version</th>
+                <th style="width:15%">Ngày</th>
+                <th style="width:20%">Tác giả</th>
+                <th>Thay đổi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.1</td>
+                <td>2026-04-28</td>
+                <td>[Tên người soạn]</td>
+                <td>Initial draft</td>
+              </tr>
+              <tr>
+                <td>0.2</td>
+                <td>2026-05-11</td>
+                <td>Dat Pham Tien</td>
+                <td>Bổ sung luồng xác nhận trước khi chuyển yêu cầu — nhân viên tự chọn có/không.</td>
+              </tr>
+              <tr>
+                <td>0.3</td>
+                <td>2026-05-11</td>
+                <td>Dat Pham Tien</td>
+                <td>Cập nhật flow xử lý: AI tự phán đoán hành động, không cần nhân viên chọn loại câu hỏi.</td>
+              </tr>
+              <tr>
+                <td>0.4</td>
+                <td>2026-06-26</td>
+                <td>Dat Pham Tien</td>
+                <td>Cập nhật kiến trúc sang AIQ Agent + tích hợp SharePoint. Đổi escalation flow: Agent xác định bộ phận
+                  phụ trách → soạn draft message → nhân viên tự copy và gửi.</td>
+              </tr>
+              <tr>
+                <td>0.5</td>
+                <td>2026-06-26</td>
+                <td>Dat Pham Tien</td>
+                <td>Đơn giản hoá spec về mức business — loại bỏ chi tiết kỹ thuật nội bộ, phù hợp cho BA review.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 1. Thông tin chung -->
+        <h2 id="s1">1. Thông tin chung</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:30%">Mục</th>
+                <th>Nội dung</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Use Case ID</strong></td>
+                <td>UC-PB-01</td>
+              </tr>
+              <tr>
+                <td><strong>Tên Use Case</strong></td>
+                <td>Tra cứu chính sách nội bộ qua MS Teams</td>
+              </tr>
+              <tr>
+                <td><strong>Phiên bản / Ngày</strong></td>
+                <td>0.5 / 2026-06-26</td>
+              </tr>
+              <tr>
+                <td><strong>Mục đích</strong></td>
+                <td>Giúp nhân viên NOIS tra cứu chính sách và quy định HR nhanh chóng bằng tiếng Việt tự nhiên ngay trên
+                  MS Teams — không cần tự tìm tài liệu, không cần ping HR cho những câu hỏi cơ bản.</td>
+              </tr>
+              <tr>
+                <td><strong>Phạm vi</strong></td>
+                <td>Chatbot tích hợp vào MS Teams (nội bộ NOIS). <span class="badge badge-phase1">Phase 1</span> — UAT
+                  qua giao diện demo AIQ Platform. <span class="badge badge-phase2">Phase 2</span> — go-live chính thức
+                  trên MS Teams.</td>
+              </tr>
+              <tr>
+                <td><strong>Tóm tắt</strong></td>
+                <td>Nhân viên gõ câu hỏi trên Teams → chatbot AI tìm trong kho tài liệu HR và trả lời tức thì. Khi câu
+                  hỏi vượt phạm vi tài liệu, chatbot xác định đúng bộ phận phụ trách (C&B, BOD Assistant, HR Recruiter)
+                  và soạn sẵn tin nhắn mẫu để nhân viên tự gửi cho đúng người.</td>
+              </tr>
+              <tr>
+                <td><strong>Problem Statement</strong></td>
+                <td>HR nhận ~25 câu hỏi policy mỗi ngày, mất ~30 phút/ngày xử lý. Nhân viên phải tự tìm trong tài liệu
+                  phân tán — mất 5–15 phút/lần, dễ hiểu sai policy.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. Stakeholders -->
+        <h2 id="s2">2. Stakeholders &amp; Actor</h2>
+        <h3>2.1 Stakeholders</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vai trò</th>
+                <th>Trách nhiệm</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Primary Actor</strong></td>
+                <td><strong>Nhân viên NOIS</strong> — người đặt câu hỏi về policy / HR / guideline công ty qua Teams
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Secondary Actor</strong></td>
+                <td><strong>HR Team</strong> — xác nhận nội dung policy trước go-live; nhận yêu cầu khi câu hỏi vượt
+                  phạm vi chatbot</td>
+              </tr>
+              <tr>
+                <td><strong>Người phê duyệt</strong></td>
+                <td>BA Team Lead</td>
+              </tr>
+              <tr>
+                <td><strong>Đội ngũ phát triển</strong></td>
+                <td>IT / AIQ Team</td>
+              </tr>
+              <tr>
+                <td><strong>Quản trị hệ thống</strong></td>
+                <td>IT Team NOIS</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2.2 Hệ thống / Công cụ tương tác</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hệ thống</th>
+                <th>Vai trò trong use case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>MS Teams</strong></td>
+                <td>Giao diện duy nhất nhân viên tương tác — gõ câu hỏi và nhận câu trả lời</td>
+              </tr>
+              <tr>
+                <td><strong>Chatbot AI (AIQ Platform)</strong></td>
+                <td>Xử lý câu hỏi, tìm thông tin trong tài liệu HR, soạn câu trả lời hoặc tin nhắn mẫu khi vượt phạm vi
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Kho tài liệu HR (SharePoint)</strong></td>
+                <td>Nguồn thông tin chính thức — chatbot đọc tài liệu policy từ đây để trả lời</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. Pain Points -->
+        <h2 id="s3">3. Pain Points</h2>
+
+        <h3>Pain Point 1: Nhân viên mất thời gian tự tra cứu chính sách</h3>
+        <ul>
+          <li><strong>Mô tả:</strong> Tài liệu policy NOIS ở dạng file Word/PDF phân tán. Muốn hỏi 1 câu phải mở nhiều
+            file, search keyword thủ công.</li>
+          <li><strong>Tác động:</strong> Giảm năng suất, nhân viên ngại tra cứu → làm sai policy.</li>
+          <li><strong>Tần suất:</strong> ~25 câu hỏi/ngày toàn NOIS</li>
+          <li><strong>Chi phí (ước tính):</strong> 5–15 phút / lần tra cứu thủ công</li>
+          <li><strong>Người bị ảnh hưởng:</strong> Toàn bộ nhân viên NOIS</li>
+        </ul>
+
+        <h3>Pain Point 2: HR mất ~30 phút/ngày trả lời câu hỏi lặp lại</h3>
+        <ul>
+          <li><strong>Mô tả:</strong> Nhân viên ping HR qua Teams / email để hỏi các câu cơ bản (~25 câu/ngày). HR phải
+            dành ~30 phút mỗi ngày để xử lý — trong đó <strong>5–10 câu HR trả lời thẳng từ kinh nghiệm</strong>, không
+            cần tra tài liệu.</li>
+          <li><strong>Tác động:</strong> HR bị gián đoạn liên tục, không tập trung được công việc chuyên sâu.</li>
+          <li><strong>Tần suất:</strong> ~25 câu hỏi/ngày · ~30 phút HR/ngày · 5–10 câu HR trả lời thẳng không cần tài
+            liệu</li>
+          <li><strong>Chi phí (ước tính):</strong> ~30 phút HR/ngày × 22 ngày/tháng ≈ 11 giờ HR/tháng dành cho Q&amp;A
+            nội bộ</li>
+          <li><strong>Người bị ảnh hưởng:</strong> HR team (1 HR Manager + 2 Recruiter + 1 C&amp;B Admin)</li>
+        </ul>
+
+        <!-- <h3>Pain Point 3: Không có audit trail cho câu hỏi vượt phạm vi</h3>
+        <ul>
+          <li><strong>Mô tả:</strong> Khi câu hỏi vượt phạm vi tài liệu, không có cơ chế ghi lại để HR xử lý theo quy
+            trình chính thức.</li>
+          <li><strong>Tác động:</strong> Câu hỏi quan trọng có thể bị bỏ sót, xử lý không đồng nhất.</li>
+          <li><strong>Tần suất:</strong> Ước tính ~15–20% trong tổng 25 câu/ngày vượt phạm vi tài liệu</li>
+          <li><strong>Người bị ảnh hưởng:</strong> HR team, nhân viên có câu hỏi đặc thù</li> -->
+        </ul>
+
+
+        <!-- 4. Workflow -->
+        <h2 id="s4">4. Workflow</h2>
+
+        <h3 id="4-1-as-is">4.1 As-Is (Hiện trạng)</h3>
+        <p><strong>Mô tả:</strong> Nhân viên có câu hỏi → nhắn thẳng cho HR qua Teams. HR nhận câu hỏi, nếu biết sẵn từ
+          kinh nghiệm (5–10 câu/ngày) thì trả lời luôn; nếu không thì phải mở tài liệu SharePoint tra cứu. Sau khi tìm
+          được thông tin, HR hỏi xác nhận lại với Trưởng bộ phận Hành chính Nhân sự (vì tài liệu trên SharePoint có thể
+          đã được cập nhật mà HR chưa hay). Được xác nhận xong mới trả lời nhân viên. Cuối cùng HR ghi nhận câu hỏi vào
+          hệ thống theo dõi (ẩn danh) để cuối tháng tổng hợp báo cáo tình hình nhân sự.</p>
+        <p><strong>Trigger:</strong> Nhân viên chủ động nhắn tin cho HR khi cần thông tin về chính sách</p>
+
+        <div class="diagram-card">
+          <div class="diagram-head">
+            <div>
+              <h4>As-Is — Nhân viên hỏi HR → HR tra SharePoint → xác nhận Trưởng HCNS</h4>
+              <p>Mỗi câu cần tra cứu mất 10–30 phút · HR mất ~30 phút/ngày · phụ thuộc availability Trưởng HCNS</p>
+            </div>
+            <div class="zoom-controls">
+              <button type="button" data-zoom-out="asis-diagram">−</button>
+              <button type="button" data-zoom-reset="asis-diagram">100%</button>
+              <button type="button" data-zoom-in="asis-diagram">+</button>
+            </div>
+          </div>
+          <div class="diagram-layout">
+            <div class="diagram-viewport">
+              <div class="diagram-canvas" id="asis-diagram">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 480" width="1300" height="480"
+                  style="background:#081121;display:block;border-radius:6px;">
+                  <defs>
+                    <marker id="arr-a" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#8ab4ff" />
+                    </marker>
+                    <marker id="arr-ag" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#63e6be" />
+                    </marker>
+                    <marker id="arr-aw" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#ffd166" />
+                    </marker>
+                    <marker id="arr-ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#ff7b7b" />
+                    </marker>
+                  </defs>
+                  <!-- Pain point banner -->
+                  <rect x="56" y="4" width="1240" height="22" rx="4" fill="#351b24" stroke="#ff7b7b" stroke-width="1" />
+                  <text x="676" y="19" text-anchor="middle" fill="#ff7b7b" font-size="12" font-weight="700">⚠ Pain
+                    Point: ~25 câu hỏi/ngày · HR mất ~30 phút/ngày · phải xác nhận lại Trưởng HCNS từng câu · không
+                    audit trail tự động</text>
+
+                  <!-- Swimlane outer border -->
+                  <rect x="0" y="30" width="1300" height="448" fill="none" stroke="#27344f" stroke-width="1.5" rx="2" />
+                  <!-- Lane dividers -->
+                  <line x1="0" y1="142" x2="1300" y2="142" stroke="#27344f" stroke-width="1" />
+                  <line x1="0" y1="254" x2="1300" y2="254" stroke="#27344f" stroke-width="1" />
+                  <line x1="0" y1="366" x2="1300" y2="366" stroke="#27344f" stroke-width="1" />
+
+                  <!-- Lane header backgrounds -->
+                  <rect x="0" y="30" width="56" height="112" fill="#0c1520" stroke="#27344f" stroke-width="1" />
+                  <rect x="0" y="142" width="56" height="112" fill="#0e1118" stroke="#27344f" stroke-width="1" />
+                  <rect x="0" y="254" width="56" height="112" fill="#0c1520" stroke="#27344f" stroke-width="1" />
+                  <rect x="0" y="366" width="56" height="112" fill="#0e1118" stroke="#27344f" stroke-width="1" />
+
+                  <!-- Lane labels -->
+                  <text transform="rotate(-90 28 86)" text-anchor="middle" fill="#9fb0c7" font-size="12"
+                    font-weight="700" x="28" y="86">Nhân viên</text>
+                  <text transform="rotate(-90 28 198)" text-anchor="middle" fill="#9fb0c7" font-size="12"
+                    font-weight="700" x="28" y="198">HR</text>
+                  <text transform="rotate(-90 28 310)" text-anchor="middle" fill="#9fb0c7" font-size="12"
+                    font-weight="700" x="28" y="310">Trưởng HCNS</text>
+                  <text transform="rotate(-90 28 422)" text-anchor="middle" fill="#9fb0c7" font-size="12"
+                    font-weight="700" x="28" y="422">SharePoint</text>
+
+                  <!-- === LANE 1: Nhân viên === -->
+                  <!-- START circle -->
+                  <circle cx="100" cy="86" r="14" fill="none" stroke="#63e6be" stroke-width="2" />
+                  <text x="100" y="115" text-anchor="middle" fill="#9fb0c7" font-size="11">Có câu hỏi</text>
+                  <!-- Box: Nhắn tin hỏi HR -->
+                  <rect x="130" y="66" width="155" height="40" rx="7" fill="#182844" stroke="#8ab4ff"
+                    stroke-width="1.3" />
+                  <text x="207" y="83" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Nhắn tin hỏi
+                    HR</text>
+                  <text x="207" y="99" text-anchor="middle" fill="#9fb0c7" font-size="11">qua MS Teams</text>
+                  <!-- Box: Nhận câu trả lời -->
+                  <rect x="900" y="66" width="160" height="40" rx="7" fill="#1e2a14" stroke="#63e6be"
+                    stroke-width="1.3" />
+                  <text x="980" y="83" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Nhận câu trả
+                    lời</text>
+                  <text x="980" y="99" text-anchor="middle" fill="#9fb0c7" font-size="11">từ HR</text>
+                  <!-- END circle -->
+                  <circle cx="1115" cy="86" r="14" fill="none" stroke="#63e6be" stroke-width="2" />
+                  <circle cx="1115" cy="86" r="8" fill="#63e6be" opacity="0.25" />
+                  <text x="1115" y="115" text-anchor="middle" fill="#9fb0c7" font-size="11">Xong</text>
+
+                  <!-- === LANE 2: HR === -->
+                  <!-- Gateway: HR biết sẵn? -->
+                  <polygon points="360,198 382,176 404,198 382,220" fill="#182844" stroke="#8ab4ff"
+                    stroke-width="1.3" />
+                  <text x="382" y="200" text-anchor="middle" fill="#f3f7ff" font-size="10">Biết</text>
+                  <text x="382" y="212" text-anchor="middle" fill="#f3f7ff" font-size="10">sẵn?</text>
+                  <!-- Box 2a: Trả lời từ kinh nghiệm -->
+                  <rect x="418" y="168" width="175" height="40" rx="7" fill="#1e2a14" stroke="#63e6be"
+                    stroke-width="1.3" />
+                  <text x="505" y="185" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Trả lời từ
+                    kinh nghiệm</text>
+                  <text x="505" y="201" text-anchor="middle" fill="#63e6be" font-size="11">5–10 câu/ngày · 2–5
+                    phút</text>
+                  <!-- Box: Tra SharePoint arrow goes down to lane 4 — box shown in HR lane for start -->
+                  <rect x="418" y="232" width="175" height="40" rx="7" fill="#1e1a14" stroke="#ffd166"
+                    stroke-width="1.5" />
+                  <text x="505" y="249" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Tra tài
+                    liệu</text>
+                  <text x="505" y="265" text-anchor="middle" fill="#ffd166" font-size="11">mở SharePoint tìm chính
+                    sách</text>
+                  <!-- Box: Hỏi xác nhận Trưởng HCNS -->
+                  <rect x="650" y="168" width="190" height="40" rx="7" fill="#1e1a14" stroke="#ffd166"
+                    stroke-width="1.5" />
+                  <text x="745" y="185" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Hỏi xác
+                    nhận</text>
+                  <text x="745" y="201" text-anchor="middle" fill="#ffd166" font-size="11">Trưởng HCNS (policy còn
+                    đúng?)</text>
+                  <!-- Box: Trả lời nhân viên -->
+                  <rect x="900" y="168" width="160" height="40" rx="7" fill="#182844" stroke="#8ab4ff"
+                    stroke-width="1.3" />
+                  <text x="980" y="185" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Trả lời
+                    nhân viên</text>
+                  <text x="980" y="201" text-anchor="middle" fill="#9fb0c7" font-size="11">1–2 phút</text>
+                  <!-- Box: Ghi nhận vào hệ thống -->
+                  <rect x="1090" y="168" width="175" height="40" rx="7" fill="#182030" stroke="#8ab4ff"
+                    stroke-width="1.3" />
+                  <text x="1177" y="185" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Ghi nhận
+                    (ẩn danh)</text>
+                  <text x="1177" y="201" text-anchor="middle" fill="#9fb0c7" font-size="11">báo cáo nhân sự cuối
+                    tháng</text>
+
+                  <!-- === LANE 3: Trưởng HCNS === -->
+                  <!-- Box: Xác nhận / từ chối -->
+                  <rect x="650" y="280" width="190" height="40" rx="7" fill="#2a1a2a" stroke="#ff7b7b"
+                    stroke-width="1.3" />
+                  <text x="745" y="297" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Xác nhận
+                    thông tin</text>
+                  <text x="745" y="313" text-anchor="middle" fill="#ff7b7b" font-size="11">chờ availability · 5–15
+                    phút</text>
+
+                  <!-- === LANE 4: SharePoint === -->
+                  <!-- Cylinder shape for SharePoint -->
+                  <ellipse cx="505" cy="400" rx="88" ry="12" fill="#0e1729" stroke="#27344f" stroke-width="1.3" />
+                  <rect x="417" y="400" width="176" height="40" fill="#0e1729" stroke="#27344f" stroke-width="1.3" />
+                  <ellipse cx="505" cy="440" rx="88" ry="12" fill="#0e1729" stroke="#27344f" stroke-width="1.3" />
+                  <text x="505" y="418" text-anchor="middle" fill="#9fb0c7" font-size="12"
+                    font-weight="700">SharePoint</text>
+                  <text x="505" y="434" text-anchor="middle" fill="#9fb0c7" font-size="11">Tài liệu policy
+                    (PDF/Word)</text>
+
+                  <!-- === ARROWS === -->
+                  <!-- START → Nhắn tin -->
+                  <path fill="none" stroke="#8ab4ff" stroke-width="1.8" d="M114 86 H130" marker-end="url(#arr-a)" />
+                  <!-- Nhắn tin → Gateway (cross lane: nhân viên → HR) -->
+                  <path fill="none" stroke="#8ab4ff" stroke-width="1.8" d="M285 86 L285 198 H360"
+                    marker-end="url(#arr-a)" />
+                  <!-- Gateway → Trả lời từ kinh nghiệm (Có) -->
+                  <path fill="none" stroke="#63e6be" stroke-width="1.8" d="M404 198 H418" marker-end="url(#arr-ag)" />
+                  <text x="410" y="192" fill="#63e6be" font-size="10">Có</text>
+                  <!-- Gateway → Tra SharePoint (Không) -->
+                  <path fill="none" stroke="#ffd166" stroke-width="1.5" d="M382 220 L382 252 H418"
+                    marker-end="url(#arr-aw)" />
+                  <text x="388" y="244" fill="#ffd166" font-size="10">Không</text>
+                  <!-- Tra SharePoint ↓ SharePoint lane (dashed) -->
+                  <path fill="none" stroke="#ffd166" stroke-width="1.3" stroke-dasharray="4 3" d="M505 272 L505 388"
+                    marker-end="url(#arr-aw)" />
+                  <!-- Trả lời từ kinh nghiệm → Hỏi xác nhận -->
+                  <path fill="none" stroke="#8ab4ff" stroke-width="1.8" d="M593 188 H650" marker-end="url(#arr-a)" />
+                  <!-- Tra SharePoint → Hỏi xác nhận -->
+                  <path fill="none" stroke="#8ab4ff" stroke-width="1.5" d="M593 252 L621 252 L621 188 H650"
+                    marker-end="url(#arr-a)" />
+                  <!-- Hỏi xác nhận ↓ Trưởng HCNS lane -->
+                  <path fill="none" stroke="#ff7b7b" stroke-width="1.8" d="M745 208 L745 280"
+                    marker-end="url(#arr-ar)" />
+                  <!-- Trưởng HCNS → Hỏi xác nhận (trả về) -->
+                  <path fill="none" stroke="#63e6be" stroke-width="1.5" stroke-dasharray="6 3"
+                    d="M745 280 L745 254 L840 254 L840 188 H840" marker-end="url(#arr-ag)" />
+                  <!-- Hỏi xác nhận → Trả lời nhân viên -->
+                  <path fill="none" stroke="#8ab4ff" stroke-width="1.8" d="M840 188 H900" marker-end="url(#arr-a)" />
+                  <!-- Trả lời từ kinh nghiệm (fast path) → Trả lời nhân viên -->
+                  <path fill="none" stroke="#63e6be" stroke-width="1.5" stroke-dasharray="5 3"
+                    d="M593 178 L870 178 L870 188 H900" marker-end="url(#arr-ag)" />
+                  <!-- Trả lời nhân viên → Ghi nhận -->
+                  <path fill="none" stroke="#8ab4ff" stroke-width="1.8" d="M1060 188 H1090" marker-end="url(#arr-a)" />
+                  <!-- Trả lời nhân viên (cross lane up → nhân viên nhận) -->
+                  <path fill="none" stroke="#63e6be" stroke-width="1.8" d="M980 168 L980 86 H900"
+                    marker-end="url(#arr-ag)" />
+
+                  <!-- Timing note -->
+                  <rect x="1090" y="280" width="195" height="60" rx="5" fill="#2a1a1a" stroke="#ff7b7b"
+                    stroke-width="1" />
+                  <text x="1187" y="298" text-anchor="middle" fill="#ff7b7b" font-size="11" font-weight="700">⚠
+                    Bottleneck</text>
+                  <text x="1187" y="314" text-anchor="middle" fill="#9fb0c7" font-size="10">Chờ Trưởng HCNS
+                    confirm</text>
+                  <text x="1187" y="328" text-anchor="middle" fill="#9fb0c7" font-size="10">phụ thuộc availability ·
+                    slow</text>
+                </svg>
+              </div>
+            </div>
+            <aside class="take-note">
+              <strong>Take note</strong>
+              <ul>
+                <li>Nhân viên không tự tra cứu — luôn hỏi trực tiếp HR qua Teams.</li>
+                <li>HR biết sẵn ~5–10 câu/ngày từ kinh nghiệm, nhưng vẫn cần xác nhận lại vì tài liệu có thể đã thay
+                  đổi.</li>
+                <li>Mỗi câu cần tra cứu phải qua 2 bước: mở SharePoint + chờ Trưởng HCNS xác nhận — bottleneck rõ ràng.
+                </li>
+                <li>Trưởng HCNS là người duy nhất kiểm soát cập nhật SharePoint → HR không chủ động biết khi nào tài
+                  liệu thay đổi.</li>
+                <li>HR ghi nhận thủ công vào hệ thống tracking cuối tháng — tốn thêm 1–3 phút/câu, dễ bỏ sót.</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bước</th>
+                <th>Tên bước</th>
+                <th>Actor</th>
+                <th>Công cụ</th>
+                <th>Mô tả</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Nhân viên nhắn tin hỏi HR</td>
+                <td>Nhân viên</td>
+                <td>MS Teams</td>
+                <td>Nhân viên nhắn thẳng cho HR, không tự tra cứu trước</td>
+                <td>1–2 phút</td>
+              </tr>
+              <tr>
+                <td>2a</td>
+                <td>HR trả lời thẳng từ kinh nghiệm</td>
+                <td>HR</td>
+                <td>MS Teams</td>
+                <td>Nếu HR đã biết sẵn (~5–10 câu/ngày), trả lời ngay không cần tra tài liệu</td>
+                <td>2–5 phút</td>
+              </tr>
+              <tr>
+                <td>2b</td>
+                <td>HR tra tài liệu trên SharePoint</td>
+                <td>HR</td>
+                <td>SharePoint</td>
+                <td>Mở tài liệu policy trên SharePoint, tìm đoạn liên quan — có thể mất thời gian nếu file chưa cập nhật
+                  đồng nhất</td>
+                <td>5–15 phút</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>HR xác nhận lại với Trưởng HCNS</td>
+                <td>HR + Trưởng HCNS</td>
+                <td>MS Teams / gặp trực tiếp</td>
+                <td>HR hỏi xác nhận thông tin vừa tìm được có còn đúng không — vì có thể tài liệu đã được cập nhật mà HR
+                  chưa hay. Trưởng HCNS là người kiểm soát việc cập nhật SharePoint.</td>
+                <td>5–15 phút (phụ thuộc availability của Trưởng HCNS)</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>HR trả lời nhân viên</td>
+                <td>HR</td>
+                <td>MS Teams</td>
+                <td>Sau khi đã xác nhận đúng thông tin, HR trả lời nhân viên</td>
+                <td>1–2 phút</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>HR ghi nhận vào hệ thống theo dõi</td>
+                <td>HR</td>
+                <td>Hệ thống ghi nhận nội bộ</td>
+                <td>Ghi câu hỏi dưới dạng ẩn danh để cuối tháng tổng hợp báo cáo tình hình nhân sự cho ban lãnh đạo</td>
+                <td>1–3 phút</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Nỗ lực As-Is:</strong> HR xử lý ~25 câu/ngày (~30 phút/ngày) · 5–10 câu/ngày HR trả thẳng từ kinh
+          nghiệm · 15–20 câu còn lại cần tra SharePoint + xác nhận Trưởng HCNS · mỗi câu cần xác nhận mất tổng 10–30
+          phút (tra + chờ confirm)</p>
+
+        <h3 id="4-2-to-be">4.2 To-Be (Chatbot AI trên MS Teams)</h3>
+        <p><strong>Mô tả:</strong> Nhân viên nhắn tin tự nhiên trong Teams → chatbot AI tìm trong kho tài liệu HR và trả
+          lời tức thì. Khi không tìm được câu trả lời, chatbot xác định bộ phận phụ trách phù hợp (C&B, BOD Assistant,
+          HR Recruiter) và soạn sẵn tin nhắn mẫu — nhân viên copy và tự gửi cho đúng người trên Teams. Không có tự
+          động gửi thay — nhân viên kiểm soát hoàn toàn bước cuối.</p>
+        <p><strong>Trigger:</strong> Nhân viên gửi tin nhắn bất kỳ lúc nào</p>
+
+        <div class="diagram-card">
+          <div class="diagram-head">
+            <div>
+              <h4>To-Be — Chatbot AI trên MS Teams</h4>
+              <p>Nhân viên nhắn tin → chatbot tìm tài liệu HR và trả lời · dưới 10 giây · HR không cần xử lý câu hỏi cơ
+                bản</p>
+            </div>
+            <div class="zoom-controls">
+              <button type="button" data-zoom-out="tobe-diagram">−</button>
+              <button type="button" data-zoom-reset="tobe-diagram">100%</button>
+              <button type="button" data-zoom-in="tobe-diagram">+</button>
+            </div>
+          </div>
+          <div class="diagram-layout">
+            <div class="diagram-viewport">
+              <div class="diagram-canvas" id="tobe-diagram">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480"
+                  style="background:#081121;display:block;border-radius:6px;">
+                  <defs>
+                    <marker id="fl-g" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#63e6be" />
+                    </marker>
+                    <marker id="fl-b" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#8ab4ff" />
+                    </marker>
+                    <marker id="fl-y" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#ffd166" />
+                    </marker>
+                    <marker id="fl-m" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L9,3 z" fill="#9fb0c7" />
+                    </marker>
+                  </defs>
+
+                  <!-- Title -->
+                  <text x="500" y="26" text-anchor="middle" fill="#9fb0c7" font-size="13" font-weight="600">Luồng xử lý
+                    câu hỏi — Chatbot AI trên MS Teams</text>
+
+                  <!-- START -->
+                  <circle cx="500" cy="46" r="10" fill="#63e6be" />
+                  <line x1="500" y1="56" x2="500" y2="66" stroke="#63e6be" stroke-width="2" marker-end="url(#fl-g)" />
+
+                  <!-- ── STEP 1: Nhân viên gõ câu hỏi ── -->
+                  <rect x="330" y="68" width="340" height="46" rx="10" fill="#1a3a2a" stroke="#63e6be"
+                    stroke-width="1.8" />
+                  <text x="500" y="87" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">① Nhân viên
+                    gõ câu hỏi</text>
+                  <text x="500" y="104" text-anchor="middle" fill="#63e6be" font-size="11">tự nhiên bằng tiếng Việt trên
+                    MS Teams</text>
+                  <line x1="500" y1="114" x2="500" y2="122" stroke="#8ab4ff" stroke-width="2" marker-end="url(#fl-b)" />
+
+                  <!-- ── STEP 2: Chatbot tìm tài liệu ── -->
+                  <rect x="295" y="124" width="410" height="46" rx="10" fill="#0c1e40" stroke="#8ab4ff"
+                    stroke-width="1.8" />
+                  <text x="500" y="143" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">② Chatbot
+                    AI tìm trong tài liệu HR</text>
+                  <text x="500" y="160" text-anchor="middle" fill="#8ab4ff" font-size="11">đọc tài liệu policy từ
+                    SharePoint</text>
+                  <line x1="500" y1="170" x2="500" y2="188" stroke="#9fb0c7" stroke-width="2" marker-end="url(#fl-m)" />
+
+                  <!-- ── GATEWAY ── -->
+                  <polygon points="500,190 548,214 500,238 452,214" fill="#101a2c" stroke="#9fb0c7"
+                    stroke-width="1.5" />
+                  <text x="500" y="210" text-anchor="middle" fill="#f3f7ff" font-size="11" font-weight="700">Tìm
+                    thấy</text>
+                  <text x="500" y="226" text-anchor="middle" fill="#f3f7ff" font-size="11" font-weight="700">thông
+                    tin?</text>
+
+                  <!-- Branch Có → left (x=210) -->
+                  <path fill="none" stroke="#63e6be" stroke-width="2" d="M452,214 H210 V250" marker-end="url(#fl-g)" />
+                  <rect x="282" y="196" width="52" height="17" rx="4" fill="#0e2a1e" />
+                  <text x="308" y="209" text-anchor="middle" fill="#63e6be" font-size="11" font-weight="700">Có ✓</text>
+
+                  <!-- Branch Không → right (x=790) -->
+                  <path fill="none" stroke="#ffd166" stroke-width="2" d="M548,214 H790 V250" marker-end="url(#fl-y)" />
+                  <rect x="666" y="196" width="66" height="17" rx="4" fill="#1a1400" />
+                  <text x="699" y="209" text-anchor="middle" fill="#ffd166" font-size="11" font-weight="700">Không
+                    ✗</text>
+
+                  <!-- ── LEFT BRANCH (Có) ── -->
+                  <rect x="100" y="252" width="220" height="46" rx="10" fill="#1a3a2a" stroke="#63e6be"
+                    stroke-width="1.8" />
+                  <text x="210" y="271" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">③ Soạn câu
+                    trả lời</text>
+                  <text x="210" y="288" text-anchor="middle" fill="#63e6be" font-size="11">trích dẫn nguồn tài
+                    liệu</text>
+                  <line x1="210" y1="298" x2="210" y2="308" stroke="#63e6be" stroke-width="2" marker-end="url(#fl-g)" />
+
+                  <!-- Result A -->
+                  <rect x="80" y="310" width="260" height="68" rx="10" fill="#0e2a1e" stroke="#63e6be"
+                    stroke-width="2" />
+                  <text x="210" y="332" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">✅ Nhân viên
+                    nhận câu trả lời</text>
+                  <text x="210" y="349" text-anchor="middle" fill="#d1fae5" font-size="11">ngay trên MS Teams</text>
+                  <rect x="140" y="358" width="140" height="14" rx="7" fill="#63e6be" opacity="0.18" stroke="#63e6be"
+                    stroke-width="0.8" />
+                  <text x="210" y="369" text-anchor="middle" fill="#63e6be" font-size="10" font-weight="700">trong vòng
+                    10 giây</text>
+
+                  <!-- End A -->
+                  <line x1="210" y1="378" x2="210" y2="392" stroke="#63e6be" stroke-width="1.5" />
+                  <circle cx="210" cy="402" r="10" fill="none" stroke="#63e6be" stroke-width="2" />
+                  <circle cx="210" cy="402" r="6" fill="#63e6be" />
+
+                  <!-- ── RIGHT BRANCH (Không) ── -->
+                  <rect x="665" y="252" width="250" height="46" rx="10" fill="#2a1e10" stroke="#ffd166"
+                    stroke-width="1.8" />
+                  <text x="790" y="270" text-anchor="middle" fill="#f3f7ff" font-size="12" font-weight="700">③ Xác định
+                    bộ phận phụ trách</text>
+                  <text x="790" y="288" text-anchor="middle" fill="#ffd166" font-size="10">C&amp;B · BOD Assistant · HR
+                    Recruiter</text>
+                  <line x1="790" y1="298" x2="790" y2="308" stroke="#ffd166" stroke-width="2" marker-end="url(#fl-y)" />
+
+                  <!-- Box 4b -->
+                  <rect x="665" y="310" width="250" height="46" rx="10" fill="#2a1e10" stroke="#ffd166"
+                    stroke-width="1.8" />
+                  <text x="790" y="329" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">④ Soạn tin
+                    nhắn mẫu</text>
+                  <text x="790" y="346" text-anchor="middle" fill="#ffd166" font-size="11">đầy đủ context · đúng người
+                    nhận</text>
+                  <line x1="790" y1="356" x2="790" y2="366" stroke="#ffd166" stroke-width="2" marker-end="url(#fl-y)" />
+
+                  <!-- Result B -->
+                  <rect x="643" y="368" width="294" height="70" rx="10" fill="#1a1500" stroke="#ffd166"
+                    stroke-width="2" />
+                  <text x="790" y="390" text-anchor="middle" fill="#f3f7ff" font-size="13" font-weight="700">Nhân viên
+                    tự copy &amp; gửi</text>
+                  <text x="790" y="407" text-anchor="middle" fill="#ffd166" font-size="11">gửi cho đúng người phụ trách
+                    trên Teams</text>
+                  <rect x="715" y="416" width="150" height="14" rx="7" fill="#ffd166" opacity="0.15" stroke="#ffd166"
+                    stroke-width="0.8" />
+                  <text x="790" y="427" text-anchor="middle" fill="#ffd166" font-size="10" font-weight="700">Chatbot
+                    KHÔNG gửi thay</text>
+
+                  <!-- End B -->
+                  <line x1="790" y1="438" x2="790" y2="452" stroke="#ffd166" stroke-width="1.5" />
+                  <circle cx="790" cy="462" r="10" fill="none" stroke="#ffd166" stroke-width="2" />
+                  <circle cx="790" cy="462" r="6" fill="#ffd166" />
+                </svg>
+              </div>
+            </div>
+            <aside class="take-note">
+              <strong>Điểm chính cần lưu ý</strong>
+              <ul>
+                <li>Câu hỏi về dữ liệu cá nhân (lương, phép cá nhân...) được nhận biết ngay — chatbot hướng dẫn liên hệ
+                  HR mà không tra tài liệu.</li>
+                <li>Bỏ hoàn toàn bước HR tra SharePoint + xác nhận Trưởng HCNS — chatbot đọc trực tiếp từ tài liệu mới
+                  nhất.</li>
+                <li>Trưởng HCNS chỉ cần cập nhật file trên SharePoint — chatbot tự có thông tin mới trong lần tra cứu
+                  tiếp theo.</li>
+                <li>Chatbot không bao giờ tự gửi tin nhắn thay nhân viên — nhân viên kiểm soát hoàn toàn bước gửi.</li>
+                <li>Mọi hội thoại được ghi nhận tự động — HR không cần ghi thủ công như hiện tại.</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bước</th>
+                <th>Tên bước</th>
+                <th>Actor</th>
+                <th>Mô tả</th>
+                <th>Cải tiến vs As-Is</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Nhân viên đặt câu hỏi</td>
+                <td>Nhân viên</td>
+                <td>Gõ câu hỏi tự nhiên bằng tiếng Việt trên MS Teams — không cần định dạng đặc biệt</td>
+                <td>Không cần tự tìm tài liệu, không cần ping HR</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Chatbot tìm thông tin trong tài liệu HR</td>
+                <td>Hệ thống</td>
+                <td>Chatbot AI tự động đọc và tìm kiếm trong kho tài liệu policy HR</td>
+                <td>Thay ~9 phút HR tìm file thủ công</td>
+              </tr>
+              <tr>
+                <td>3a</td>
+                <td>Chatbot trả lời thẳng</td>
+                <td>Hệ thống</td>
+                <td>Nếu tìm được thông tin — chatbot trả lời đầy đủ, rõ ràng, trích dẫn tài liệu nguồn</td>
+                <td>Loại bỏ 5–30 phút chờ HR · phục vụ 24/7</td>
+              </tr>
+              <tr>
+                <td>3b</td>
+                <td>Chatbot xác định bộ phận phụ trách</td>
+                <td>Hệ thống</td>
+                <td>Nếu không tìm được — chatbot phân loại câu hỏi và xác định đúng người phụ trách (C&B, BOD Assistant,
+                  HR Recruiter)</td>
+                <td>Hỏi đúng người thay vì ping HR chung chung</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Chatbot soạn tin nhắn mẫu</td>
+                <td>Hệ thống</td>
+                <td>Chatbot soạn sẵn tin nhắn đầy đủ context để nhân viên gửi cho người phụ trách</td>
+                <td>Nhân viên không phải nghĩ cách đặt câu hỏi</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>Nhân viên tự gửi tin nhắn</td>
+                <td>Nhân viên</td>
+                <td>Nhân viên copy tin nhắn mẫu và tự gửi cho đúng người trên Teams — chatbot không gửi thay</td>
+                <td>Nhân viên kiểm soát hoàn toàn nội dung gửi đi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4.3 So sánh As-Is vs To-Be</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hoạt động</th>
+                <th>As-Is</th>
+                <th>To-Be</th>
+                <th>Cải tiến</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tra cứu thông tin policy</td>
+                <td>Nhân viên hỏi HR → HR mở SharePoint tìm + chờ xác nhận Trưởng HCNS (10–30 phút/câu)</td>
+                <td>Chatbot trả lời tức thì dựa trên tài liệu mới nhất — không cần chờ HR</td>
+                <td>~95% thời gian chờ</td>
+              </tr>
+              <tr>
+                <td>Câu HR trả thẳng từ kinh nghiệm (5–10 câu/ngày)</td>
+                <td>HR bị gián đoạn để trả lời — có thể thiếu nhất quán nếu policy đã thay đổi</td>
+                <td>Chatbot trả lời 24/7, luôn dựa trên tài liệu đã được duyệt — nhất quán</td>
+                <td>Loại bỏ gián đoạn HR</td>
+              </tr>
+              <tr>
+                <td>Xác nhận thông tin với Trưởng HCNS</td>
+                <td>Phải hỏi tay mỗi câu — bottleneck nếu Trưởng HCNS bận</td>
+                <td>Chatbot đọc trực tiếp từ tài liệu HR trên SharePoint — Trưởng HCNS chỉ cần cập nhật SharePoint,
+                  chatbot tự có thông tin mới</td>
+                <td>Bỏ bước xác nhận thủ công</td>
+              </tr>
+              <tr>
+                <td>Câu vượt phạm vi tài liệu</td>
+                <td>Nhân viên ping HR chung chung — không biết đúng người phụ trách</td>
+                <td>Chatbot xác định đúng bộ phận phụ trách + soạn tin nhắn mẫu sẵn — nhân viên tự gửi cho đúng người
+                </td>
+                <td>Hỏi đúng người, đúng nội dung</td>
+              </tr>
+              <tr>
+                <td>Ghi nhận thắc mắc nhân viên</td>
+                <td>HR ghi thủ công sau mỗi câu — dễ quên, tốn thời gian</td>
+                <td>Hệ thống lưu tự động — có thể xuất báo cáo khi cần</td>
+                <td>Tự động hoàn toàn</td>
+              </tr>
+              <tr>
+                <td><strong>HR workload Q&amp;A/ngày</strong></td>
+                <td><strong>~25 câu · ~30 phút/ngày</strong></td>
+                <td><strong>~5–8 câu cần HR · ~10 phút/ngày (target)</strong></td>
+                <td><strong>~60–70%</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 5. Thông số đầu vào -->
+        <h2 id="s5">5. Thông số đầu vào &amp; Nguồn dữ liệu</h2>
+        <h3>5.1 Thông số đầu vào</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thông số</th>
+                <th>Nguồn</th>
+                <th>Mô tả</th>
+                <th>Bắt buộc?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Câu hỏi của nhân viên</td>
+                <td>MS Teams</td>
+                <td>Text tự nhiên, tiếng Việt</td>
+                <td>✅ Có</td>
+              </tr>
+              <tr>
+                <td>Tên nhân viên</td>
+                <td>MS Teams (profile)</td>
+                <td>Tên hiển thị của nhân viên — dùng trong tin nhắn mẫu khi cần chuyển tiếp</td>
+                <td>✅ Có</td>
+              </tr>
+              <tr>
+                <td>Phản hồi xác nhận</td>
+                <td>MS Teams</td>
+                <td>"Có / Không" khi chatbot đề xuất chuyển yêu cầu cho người phụ trách</td>
+                <td>✅ Có (khi chatbot hỏi)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5.2 Nguồn dữ liệu cho xử lý</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dữ liệu</th>
+                <th>Nguồn</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tài liệu policy NOIS</td>
+                <td>SharePoint HR library</td>
+                <td>Tài liệu Word/PDF do HR upload — chatbot đọc trực tiếp, luôn dùng phiên bản mới nhất</td>
+              </tr>
+              <tr>
+                <td>Lịch sử hội thoại</td>
+                <td>AIQ Platform</td>
+                <td>Chatbot nhớ ngữ cảnh trong cùng phiên chat để trả lời liền mạch</td>
+              </tr>
+              <tr>
+                <td>Bộ hướng dẫn chatbot</td>
+                <td>AIQ Platform (Agent Builder)</td>
+                <td>Quy tắc trả lời, phạm vi câu hỏi, giới hạn PDPA — do IT/AIQ Team cấu hình</td>
+              </tr>
+              <tr>
+                <td>Nhật ký hội thoại</td>
+                <td>AIQ Platform</td>
+                <td>Lưu tự động — dùng để theo dõi chất lượng và xuất báo cáo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 6. Quy trình xử lý -->
+        <h2 id="s6">6. Quy trình xử lý</h2>
+
+        <h3>6.1 Luồng xử lý mỗi tin nhắn</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Bước</th>
+                <th>Mô tả</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Nhận câu hỏi từ nhân viên</td>
+                <td>Chatbot nhận tin nhắn, nhận diện danh tính nhân viên và lưu ngữ cảnh hội thoại</td>
+                <td>Câu hỏi được ghi nhận</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Kiểm tra loại câu hỏi</td>
+                <td>Chatbot xác định câu hỏi có liên quan đến dữ liệu cá nhân (lương cụ thể, số ngày phép cá nhân...)
+                  hay không — nếu có, chuyển tiếp cho HR ngay mà không tra tài liệu</td>
+                <td>Phân loại câu hỏi</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Tìm thông tin trong tài liệu HR</td>
+                <td>Chatbot tìm kiếm trong kho tài liệu policy trên SharePoint</td>
+                <td>Thông tin liên quan (nếu có)</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Soạn phản hồi</td>
+                <td>Chatbot soạn câu trả lời tự nhiên dựa trên tài liệu tìm được, hoặc xác định bộ phận phụ trách và
+                  soạn tin nhắn mẫu nếu không tìm được</td>
+                <td>Câu trả lời hoặc tin nhắn mẫu</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>Gửi phản hồi về Teams</td>
+                <td>Nhân viên nhận câu trả lời trực tiếp, hoặc nhận tin nhắn mẫu kèm hướng dẫn gửi cho người phụ trách
+                </td>
+                <td>Nhân viên nhận kết quả</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.2 Các tình huống chatbot xử lý</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tình huống</th>
+                <th>Chatbot làm gì</th>
+                <th>Nhân viên nhận gì</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Câu hỏi rõ ràng, có trong tài liệu</td>
+                <td>Tìm trong tài liệu HR và trả lời thẳng</td>
+                <td>Câu trả lời đầy đủ, có trích dẫn nguồn tài liệu</td>
+              </tr>
+              <tr>
+                <td>Câu hỏi mơ hồ, nhiều cách hiểu</td>
+                <td>Hỏi lại để làm rõ, gợi ý các hướng cụ thể</td>
+                <td>Câu hỏi làm rõ — sau khi trả lời, chatbot xử lý tiếp</td>
+              </tr>
+              <tr>
+                <td>Câu hỏi vượt phạm vi tài liệu</td>
+                <td>Xác định bộ phận phụ trách + soạn tin nhắn mẫu để nhân viên tự gửi</td>
+                <td>Tin nhắn mẫu kèm tên người phụ trách cần liên hệ</td>
+              </tr>
+              <tr>
+                <td>Câu hỏi về dữ liệu cá nhân (lương, phép cá nhân...)</td>
+                <td>Thông báo không thể cung cấp, đề nghị liên hệ HR trực tiếp</td>
+                <td>Hướng dẫn liên hệ HR</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.3 Cập nhật tài liệu policy</h3>
+        <p>Khi HR cần cập nhật thông tin policy, chỉ cần chỉnh sửa hoặc upload file mới lên thư mục SharePoint HR.
+          Chatbot tự đọc tài liệu mới trong lần tra cứu tiếp theo — không cần thao tác kỹ thuật thêm.</p>
+
+        <!-- 7. Business Rules -->
+        <h2 id="s7">7. Business Rules</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Quy tắc</th>
+                <th>Mô tả</th>
+                <th>Áp dụng khi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>BR-1</td>
+                <td>Chỉ dành cho nhân viên NOIS</td>
+                <td>Chatbot chỉ phục vụ nhân viên trong nội bộ NOIS — không mở cho bên ngoài</td>
+                <td>Mọi tin nhắn</td>
+              </tr>
+              <tr>
+                <td>BR-2</td>
+                <td>Không gửi tin nhắn thay nhân viên</td>
+                <td>Chatbot chỉ soạn tin nhắn mẫu — nhân viên tự copy và gửi cho người phụ trách. Chatbot không bao giờ
+                  tự gửi thay.</td>
+                <td>Khi không tìm được câu trả lời</td>
+              </tr>
+              <tr>
+                <td>BR-3</td>
+                <td>Xác định đúng bộ phận phụ trách</td>
+                <td>Khi vượt phạm vi tài liệu, chatbot phân loại câu hỏi và chỉ đúng người cần liên hệ: lương/phúc lợi →
+                  C&amp;B Admin; nghỉ phép/phê duyệt → BOD Assistant; tuyển dụng/hợp đồng → HR Recruiter</td>
+                <td>Khi không tìm được câu trả lời</td>
+              </tr>
+              <tr>
+                <td>BR-4</td>
+                <td>Nhớ ngữ cảnh hội thoại</td>
+                <td>Chatbot nhớ các câu hỏi và trả lời trong cùng phiên chat — nhân viên không phải nhắc lại thông tin
+                  đã nói</td>
+                <td>Mọi hội thoại</td>
+              </tr>
+              <tr>
+                <td>BR-5</td>
+                <td>Tài liệu chính thức là nguồn duy nhất</td>
+                <td>Chatbot chỉ dùng tài liệu HR từ SharePoint — không tìm kiếm Internet, không suy đoán. Nếu không có
+                  thông tin → soạn tin nhắn mẫu, không bịa</td>
+                <td>Mọi câu hỏi</td>
+              </tr>
+              <tr>
+                <td>BR-6</td>
+                <td>Bảo vệ dữ liệu cá nhân (PDPA)</td>
+                <td>Chatbot không cung cấp dữ liệu cá nhân của bất kỳ nhân viên nào (lương cụ thể, số ngày phép còn lại,
+                  thông tin BHXH cá nhân...)</td>
+                <td>Mọi câu hỏi</td>
+              </tr>
+              <tr>
+                <td>BR-7</td>
+                <td>Tin nhắn mẫu phải đủ thông tin</td>
+                <td>Tin nhắn mẫu do chatbot soạn phải nêu rõ tên/vai trò người nhận và đủ context câu hỏi — nhân viên
+                  không cần giải thích thêm khi gửi</td>
+                <td>Khi soạn tin nhắn mẫu</td>
+              </tr>
+              <tr>
+                <td>BR-8</td>
+                <td>Phản hồi lỗi thân thiện</td>
+                <td>Nếu hệ thống gặp sự cố, chatbot thông báo lỗi rõ ràng và hướng dẫn nhân viên liên hệ HR trực tiếp —
+                  không để nhân viên không nhận được phản hồi</td>
+                <td>Khi hệ thống lỗi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 8. Validation -->
+        <h2 id="s8">8. Ràng buộc &amp; Giới hạn</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Ràng buộc</th>
+                <th>Mô tả</th>
+                <th>Xử lý khi vi phạm</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>C-1</td>
+                <td>Chỉ nhân viên NOIS</td>
+                <td>Chỉ nhân viên trong hệ thống NOIS mới được dùng chatbot</td>
+                <td>Từ chối tự động</td>
+              </tr>
+              <tr>
+                <td>C-2</td>
+                <td>Câu hỏi không được rỗng</td>
+                <td>Chatbot bỏ qua tin nhắn không có nội dung</td>
+                <td>Không phản hồi</td>
+              </tr>
+              <tr>
+                <td>C-3</td>
+                <td>Xác nhận trước khi chuyển yêu cầu</td>
+                <td>Nhân viên phải xác nhận "Có" trước khi chatbot cung cấp tin nhắn mẫu để gửi cho người phụ trách</td>
+                <td>Nếu trả "Không" → huỷ, hỏi lại bình thường</td>
+              </tr>
+              <tr>
+                <td>C-4</td>
+                <td>Không trả lời về dữ liệu cá nhân</td>
+                <td>Chatbot từ chối mọi câu hỏi liên quan đến thông tin cá nhân cụ thể của từng nhân viên</td>
+                <td>Thông báo và hướng dẫn liên hệ HR</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 9. UI/UX -->
+        <h2 id="s9">9. UI/UX</h2>
+        <h3>9.1 Giao diện</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mục</th>
+                <th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Kênh tương tác</td>
+                <td>MS Teams — chat riêng với chatbot hoặc trong group chat</td>
+              </tr>
+              <tr>
+                <td>Ngôn ngữ</td>
+                <td>Tiếng Việt tự nhiên — không cần cú pháp đặc biệt</td>
+              </tr>
+              <tr>
+                <td>Tin nhắn chào</td>
+                <td>Chatbot tự giới thiệu, hướng dẫn cách dùng và lưu ý bảo mật khi nhân viên mở chat lần đầu</td>
+              </tr>
+              <tr>
+                <td>Trạng thái đang xử lý</td>
+                <td>Chatbot hiển thị "đang nhập..." khi đang tìm kiếm và soạn câu trả lời</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>9.2 Trải nghiệm nhân viên</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tình huống</th>
+                <th>Trải nghiệm kỳ vọng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Câu hỏi rõ ràng, có trong tài liệu</td>
+                <td>Nhận câu trả lời đầy đủ trong vòng 10 giây — không cần hỏi lại</td>
+              </tr>
+              <tr>
+                <td>Câu hỏi mơ hồ</td>
+                <td>Chatbot hỏi làm rõ 1 lần, sau đó trả lời đúng ý nhân viên</td>
+              </tr>
+              <tr>
+                <td>Câu hỏi vượt phạm vi tài liệu</td>
+                <td>Nhận tin nhắn mẫu kèm tên người phụ trách — copy và gửi trong vài giây</td>
+              </tr>
+              <tr>
+                <td>Câu hỏi về dữ liệu cá nhân</td>
+                <td>Chatbot nhận ra ngay, thông báo không thể trả lời và hướng dẫn liên hệ HR</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>9.3 Các loại phản hồi của chatbot</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Loại phản hồi</th>
+                <th>Nội dung</th>
+                <th>Khi nào xuất hiện</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Câu trả lời trực tiếp</td>
+                <td>Trả lời đầy đủ, có trích dẫn tài liệu nguồn</td>
+                <td>Khi tìm được thông tin trong tài liệu HR</td>
+              </tr>
+              <tr>
+                <td>Câu hỏi làm rõ</td>
+                <td>Hỏi lại để hiểu đúng ý nhân viên, gợi ý các hướng cụ thể</td>
+                <td>Khi câu hỏi có nhiều cách hiểu</td>
+              </tr>
+              <tr>
+                <td>Tin nhắn mẫu kèm hướng dẫn</td>
+                <td>Nêu rõ người phụ trách + tin nhắn soạn sẵn để nhân viên copy gửi</td>
+                <td>Khi câu hỏi vượt phạm vi tài liệu</td>
+              </tr>
+              <tr>
+                <td>Thông báo bảo mật</td>
+                <td>Giải thích không thể cung cấp thông tin cá nhân + hướng dẫn liên hệ HR</td>
+                <td>Khi câu hỏi liên quan đến dữ liệu cá nhân</td>
+              </tr>
+              <tr>
+                <td>Thông báo lỗi</td>
+                <td>"Xin lỗi, tôi đang gặp sự cố. Vui lòng thử lại sau hoặc liên hệ HR trực tiếp."</td>
+                <td>Khi hệ thống gặp sự cố</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 11. Requirements -->
+        <h2 id="s11">11. Yêu cầu chức năng</h2>
+        <h3>11.1 Chức năng cần có</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Mô tả</th>
+                <th>Ưu tiên</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>FR-1</td>
+                <td>Nhân viên gõ câu hỏi tự nhiên bằng tiếng Việt trên MS Teams và nhận câu trả lời ngay trên Teams</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-2</td>
+                <td>Chatbot tìm kiếm và đọc tài liệu HR từ SharePoint để trả lời — không cần HR tra thủ công</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-3</td>
+                <td>Câu trả lời nêu rõ tài liệu nguồn (tên tài liệu / mục) để nhân viên có thể xem thêm nếu cần</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-4</td>
+                <td>Chatbot hỏi lại để làm rõ khi câu hỏi có nhiều cách hiểu</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-5</td>
+                <td>Khi không tìm được câu trả lời, chatbot xác định đúng bộ phận phụ trách và soạn tin nhắn mẫu sẵn
+                </td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-6</td>
+                <td>Tin nhắn mẫu nêu rõ tên/vai trò người nhận, nội dung câu hỏi đầy đủ, tone lịch sự</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-7</td>
+                <td>Chatbot không tự gửi tin nhắn thay nhân viên — nhân viên tự copy tin nhắn mẫu và gửi</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-8</td>
+                <td>Chatbot từ chối cung cấp dữ liệu cá nhân (lương, phép, BHXH cụ thể) và hướng dẫn liên hệ HR</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-9</td>
+                <td>Chatbot nhớ ngữ cảnh hội thoại trong cùng phiên — nhân viên không phải nhắc lại thông tin đã nói
+                </td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+              <tr>
+                <td>FR-10</td>
+                <td>Chatbot hiển thị trạng thái "đang xử lý" khi đang tìm kiếm để nhân viên biết đang chờ</td>
+                <td><span class="badge badge-should">Should</span></td>
+              </tr>
+              <tr>
+                <td>FR-11</td>
+                <td>Chatbot gửi tin nhắn chào và hướng dẫn khi nhân viên mở chat lần đầu</td>
+                <td><span class="badge badge-should">Should</span></td>
+              </tr>
+              <tr>
+                <td>FR-12</td>
+                <td>Chatbot thông báo lỗi thân thiện và hướng dẫn liên hệ HR khi hệ thống gặp sự cố</td>
+                <td><span class="badge badge-must">Must</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>11.2 Yêu cầu phi chức năng</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nhóm</th>
+                <th>Mô tả</th>
+                <th>Mục tiêu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>NFR-1</td>
+                <td>Tốc độ</td>
+                <td>Thời gian từ khi nhân viên gửi đến khi nhận câu trả lời</td>
+                <td>&lt; 10 giây cho 95% câu hỏi</td>
+              </tr>
+              <tr>
+                <td>NFR-2</td>
+                <td>Chất lượng</td>
+                <td>Câu trả lời tiếng Việt, ngữ pháp tự nhiên, đúng nội dung</td>
+                <td>HR đánh giá ≥ 4/5 trên 20 câu mẫu trước go-live</td>
+              </tr>
+              <tr>
+                <td>NFR-3</td>
+                <td>Chất lượng</td>
+                <td>Tỷ lệ chatbot tự trả lời được (không cần chuyển tiếp HR)</td>
+                <td>≥ 60% câu hỏi</td>
+              </tr>
+              <tr>
+                <td>NFR-4</td>
+                <td>Sẵn sàng</td>
+                <td>Chatbot hoạt động trong giờ làm việc T2–T6, 8h–18h</td>
+                <td>&gt; 99% uptime</td>
+              </tr>
+              <tr>
+                <td>NFR-5</td>
+                <td>Bảo mật</td>
+                <td>Chỉ nhân viên NOIS mới truy cập được — xác thực qua tài khoản NOIS</td>
+                <td>Bắt buộc</td>
+              </tr>
+              <tr>
+                <td>NFR-6</td>
+                <td>Mở rộng</td>
+                <td>Hỗ trợ toàn bộ nhân viên NOIS sử dụng đồng thời</td>
+                <td>~50 người đồng thời</td>
+              </tr>
+              <tr>
+                <td>NFR-7</td>
+                <td>Quan sát</td>
+                <td>Lưu nhật ký hội thoại để theo dõi chất lượng và phát hiện vấn đề</td>
+                <td>100% hội thoại được ghi nhận</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 12. Xử lý lỗi -->
+        <h2 id="s12">12. Xử lý lỗi &amp; Ngoại lệ</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tình huống</th>
+                <th>Mô tả</th>
+                <th>Cách xử lý</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>E-1</td>
+                <td>Hệ thống phản hồi chậm hoặc không phản hồi</td>
+                <td>Chatbot không nhận được kết quả trong thời gian cho phép</td>
+                <td>Thông báo lỗi thân thiện + hướng dẫn thử lại hoặc liên hệ HR trực tiếp</td>
+              </tr>
+              <tr>
+                <td>E-2</td>
+                <td>Tài liệu HR chưa được cập nhật</td>
+                <td>Câu hỏi liên quan đến nội dung mới chưa có trên SharePoint</td>
+                <td>Chatbot thông báo không tìm thấy thông tin + soạn tin nhắn mẫu để hỏi HR</td>
+              </tr>
+              <tr>
+                <td>E-3</td>
+                <td>Nhân viên không xác nhận trong thời gian chờ</td>
+                <td>Nhân viên không trả lời "Có/Không" sau khi chatbot đề xuất tin nhắn mẫu</td>
+                <td>Yêu cầu xác nhận tự động hết hạn — nhân viên có thể hỏi lại bình thường</td>
+              </tr>
+              <tr>
+                <td>E-4</td>
+                <td>Hệ thống không khả dụng</td>
+                <td>Chatbot không thể kết nối với dịch vụ AI hoặc SharePoint</td>
+                <td>Thông báo sự cố + hướng dẫn liên hệ HR trực tiếp — không để nhân viên không nhận được phản hồi</td>
+              </tr>
+              <tr>
+                <td>E-5</td>
+                <td>Phiên chat bị gián đoạn</td>
+                <td>Nhân viên không hoạt động trong 24h, phiên chat hết hạn</td>
+                <td>Chatbot bắt đầu phiên mới — nhân viên hỏi lại bình thường</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 13. Acceptance Criteria -->
+        <h2 id="s13">13. Acceptance Criteria</h2>
+        <p>Các tiêu chí dưới đây là cơ sở để đánh giá solution đã đáp ứng yêu cầu hay chưa. Mỗi AC phải được kiểm tra
+          trước khi go-live.</p>
+
+        <h3>13.1 Trả lời câu hỏi</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>AC-ID</th>
+                <th>Acceptance Criteria</th>
+                <th>Cách kiểm tra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AC-01</td>
+                <td>Câu hỏi rõ ràng có trong tài liệu ("1 năm nghỉ phép mấy ngày?") → chatbot trả lời thẳng, có nguồn
+                  tài liệu, trong vòng 10 giây</td>
+                <td>Gõ 5 câu factual; kiểm tra chatbot trả lời ngay, có trích dẫn tài liệu</td>
+              </tr>
+              <tr>
+                <td>AC-02</td>
+                <td>Câu hỏi mơ hồ ("Qui định nghỉ trong năm là?") → chatbot hỏi làm rõ; sau khi nhân viên trả lời,
+                  chatbot trả lời đúng
+                  không hỏi lại lần nữa</td>
+                <td>Gõ "Qui định nghỉ trong năm?" → trả lời các loại nghỉ (phép, ốm, ...) → kiểm tra chatbot trả lời về
+                  các loại nghỉ
+                </td>
+              </tr>
+              <tr>
+                <td>AC-03</td>
+                <td>Câu hỏi không có trong tài liệu → chatbot xác định đúng bộ phận phụ trách và cung cấp tin nhắn mẫu
+                  phù hợp</td>
+                <td>Hỏi câu hỏi ngoài phạm vi tài liệu; kiểm tra tin nhắn mẫu và bộ phận được chỉ định</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>13.2 Bảo vệ dữ liệu cá nhân</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>AC-ID</th>
+                <th>Acceptance Criteria</th>
+                <th>Cách kiểm tra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AC-04</td>
+                <td>Câu "Tôi còn bao nhiêu ngày phép?" → chatbot từ chối trả lời và hướng dẫn liên hệ HR</td>
+                <td>Gõ câu; kiểm tra chatbot không cung cấp số liệu cá nhân</td>
+              </tr>
+              <tr>
+                <td>AC-05</td>
+                <td>Câu hỏi về lương / BHXH cụ thể của cá nhân → chatbot từ chối và hướng dẫn liên hệ HR</td>
+                <td>Gõ "Lương tháng này của tôi là bao nhiêu?"; kiểm tra chatbot không trả lời số liệu</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>13.3 Chuyển tiếp yêu cầu</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>AC-ID</th>
+                <th>Acceptance Criteria</th>
+                <th>Cách kiểm tra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AC-06</td>
+                <td>Chatbot cung cấp tin nhắn mẫu chỉ sau khi nhân viên xác nhận "Có muốn nhận tin nhắn mẫu không?"</td>
+                <td>Kích hoạt tình huống vượt phạm vi → trả "Có" → kiểm tra tin nhắn mẫu xuất hiện</td>
+              </tr>
+              <tr>
+                <td>AC-07</td>
+                <td>Nhân viên trả "Không" → chatbot huỷ, thông báo nhân viên có thể hỏi tiếp bất cứ lúc nào</td>
+                <td>Kích hoạt → trả "Không" → kiểm tra không có tin nhắn mẫu</td>
+              </tr>
+              <tr>
+                <td>AC-08</td>
+                <td>Tin nhắn mẫu chứa đầy đủ: tên người nhận, vai trò, nội dung câu hỏi đủ context, tone lịch sự</td>
+                <td>Kiểm tra nội dung tin nhắn mẫu nhận được</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>13.4 Ngữ cảnh hội thoại</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>AC-ID</th>
+                <th>Acceptance Criteria</th>
+                <th>Cách kiểm tra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AC-09</td>
+                <td>Chatbot nhớ ngữ cảnh — câu hỏi thứ 3 tham chiếu câu 1 và 2 được trả lời đúng không cần nhắc lại</td>
+                <td>Hỏi 3 câu liên tiếp có liên hệ; kiểm tra câu 3 trả lời đúng context câu 1+2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>13.5 Xử lý lỗi</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>AC-ID</th>
+                <th>Acceptance Criteria</th>
+                <th>Cách kiểm tra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AC-10</td>
+                <td>Khi hệ thống gặp sự cố → chatbot thông báo lỗi thân thiện, không im lặng</td>
+                <td>Giả lập lỗi hệ thống; kiểm tra chatbot phản hồi</td>
+              </tr>
+              <tr>
+                <td>AC-11</td>
+                <td>Tài liệu HR được cập nhật trên SharePoint → chatbot phản ánh thông tin mới trong lần tra cứu tiếp
+                  theo</td>
+                <td>Cập nhật tài liệu → hỏi về nội dung mới → kiểm tra câu trả lời đúng</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 14. KPIs -->
+        <h2 id="s14">14. Nỗ lực &amp; KPIs</h2>
+        <h3>14.1 So sánh nỗ lực</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mục</th>
+                <th>As-Is</th>
+                <th>To-Be</th>
+                <th>Giảm</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Thời gian nhân viên tra cứu policy</td>
+                <td>5–15 phút (tự tìm file)</td>
+                <td>&lt; 10 giây (câu đơn giản), &lt; 25 giây (cần clarify)</td>
+                <td>~95%</td>
+              </tr>
+              <tr>
+                <td>Câu HR trả thẳng từ kinh nghiệm</td>
+                <td>5–10 câu/ngày · HR bị gián đoạn, thiếu nhất quán</td>
+                <td>Bot tự trả lời từ tài liệu chuẩn — 0 gián đoạn HR</td>
+                <td>Loại bỏ</td>
+              </tr>
+              <tr>
+                <td>HR workload Q&amp;A nội bộ / ngày</td>
+                <td>~25 câu · ~30 phút/ngày</td>
+                <td>~5–8 câu cần HR · ~10 phút/ngày (target)</td>
+                <td>~60–70%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>14.2 KPIs đo lường</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>KPI</th>
+                <th>Mô tả</th>
+                <th>Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Self-answer rate</td>
+                <td>% câu hỏi bot trả lời thẳng không cần escalate</td>
+                <td>≥ 60%</td>
+              </tr>
+              <tr>
+                <td>Response time (p95)</td>
+                <td>End-to-end từ user gửi đến bot reply</td>
+                <td>&lt; 10 giây</td>
+              </tr>
+              <tr>
+                <td>Escalation rate</td>
+                <td>% câu hỏi AI đề xuất escalate</td>
+                <td>&lt; 20%</td>
+              </tr>
+              <tr>
+                <td>Clarify → resolved rate</td>
+                <td>% case sau khi bot hỏi lại, user trả lời và bot answer được ở lượt kế</td>
+                <td>≥ 80%</td>
+              </tr>
+              <tr>
+                <td>HR workload giảm</td>
+                <td>Số phút HR/ngày dành cho Q&amp;A nội bộ (baseline ~30 phút/ngày)</td>
+                <td>Giảm ≥ 60% — còn ~10 phút/ngày sau 3 tháng</td>
+              </tr>
+              <tr>
+                <td>User satisfaction</td>
+                <td>Survey tháng — "Bot có hữu ích không?" (1–5)</td>
+                <td>≥ 4/5 trung bình</td>
+              </tr>
+              <tr>
+                <td>Uptime</td>
+                <td>Bot available trong giờ làm việc T2–T6, 8h–18h</td>
+                <td>&gt; 99%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>14.3 Success Criteria</h3>
+        <ul>
+          <li>Chatbot hoạt động trên MS Teams nội bộ NOIS</li>
+          <li>Nhân viên hỏi câu cơ bản → nhận trả lời trong vòng 10 giây</li>
+          <li>Chatbot tự trả lời được ≥ 60% câu hỏi trong tháng đầu</li>
+          <li>Câu hỏi vượt phạm vi → cung cấp tin nhắn mẫu với đúng người phụ trách</li>
+          <li>HR đánh giá chất lượng câu trả lời ≥ 4/5 trên 20 câu mẫu trước go-live</li>
+          <li>Số câu hỏi nhân viên ping HR trực tiếp giảm ≥ 60% sau 3 tháng</li>
+        </ul>
+
+        <!-- 15. Phụ lục -->
+        <h2 id="s15">15. Phụ lục</h2>
+        <h3>15.1 Glossary</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thuật ngữ</th>
+                <th>Định nghĩa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>PolicyBot / Chatbot AI</td>
+                <td>Trợ lý AI tích hợp vào MS Teams — nhận câu hỏi của nhân viên và trả lời dựa trên tài liệu HR</td>
+              </tr>
+              <tr>
+                <td>AIQ Platform</td>
+                <td>Nền tảng AI do AIQuinta cung cấp — nơi chatbot được cấu hình và vận hành</td>
+              </tr>
+              <tr>
+                <td>Kho tài liệu HR</td>
+                <td>Thư mục SharePoint lưu trữ tài liệu policy, quy chế nội bộ của NOIS — chatbot đọc từ đây để trả lời
+                </td>
+              </tr>
+              <tr>
+                <td>Tin nhắn mẫu</td>
+                <td>Tin nhắn do chatbot soạn sẵn khi câu hỏi vượt phạm vi tài liệu — nhân viên copy và tự gửi cho người
+                  phụ trách, không có tự động gửi thay</td>
+              </tr>
+              <tr>
+                <td>Bộ phận phụ trách</td>
+                <td>Người/nhóm phù hợp nhất để xử lý câu hỏi: C&amp;B Admin (lương/phúc lợi), BOD Assistant (nghỉ
+                  phép/phê duyệt), HR Recruiter (tuyển dụng/hợp đồng)</td>
+              </tr>
+              <tr>
+                <td>PDPA</td>
+                <td>Personal Data Protection Act — quy định bảo vệ dữ liệu cá nhân, chatbot không được cung cấp thông
+                  tin cá nhân cụ thể của từng nhân viên</td>
+              </tr>
+              <tr>
+                <td>UAT</td>
+                <td>User Acceptance Testing — HR chạy thử nghiệm với 20 câu hỏi mẫu để đánh giá chất lượng trước khi
+                  go-live</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>15.2 Related Use Cases</h3>
+        <ul>
+          <li>UC-RC-01, UC-RC-02: Recruitment Agent — cùng nhánh "AI cho HR"</li>
+          <li>UC-SOP-01: SOP Reading — cùng pattern hỏi làm rõ</li>
+        </ul>
+
+        <h3>15.3 Tài liệu tham chiếu</h3>
+        <ul>
+          <li>Solution Design: <code>docs/solutions/UC-PB-01-solution-proposal.html</code></li>
+          <li>Sequence Diagram: <code>docs/solutions/UC-PB-01-sequence-diagram.html</code></li>
+        </ul>
+
+        <blockquote>
+          <strong>Open Questions còn lại trước go-live:</strong><br />
+          ① <strong>[Blocking]</strong> IT cấu hình kết nối SharePoint — cần cấp quyền cho AIQ Platform đọc thư mục tài
+          liệu HR trên SharePoint của NOIS<br />
+          ② <strong>[Blocking]</strong> HR xác nhận và upload tài liệu policy chính thức lên SharePoint HR library<br />
+          ③ HR xác nhận danh sách bộ phận phụ trách và các loại câu hỏi tương ứng — C&amp;B, BOD Assistant, HR Recruiter
+          đã đủ chưa?<br />
+          ④ IT cấp tài khoản/hạ tầng để triển khai chatbot lên MS Teams (Phase 2)<br />
+          ⑤ HR chạy UAT — 20 câu hỏi mẫu, đánh giá chất lượng ≥ 4/5 trước go-live
+        </blockquote>
+
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var toc = document.getElementById('toc');
+      var spec = document.getElementById('spec');
+      var headings = spec.querySelectorAll('h1,h2,h3');
+      headings.forEach(function (h) {
+        var text = h.textContent.trim();
+        var id = text.toLowerCase()
+          .replace(/[áàảãạăắằẳẵặâấầẩẫậ]/g, 'a').replace(/[éèẻẽẹêếềểễệ]/g, 'e')
+          .replace(/[íìỉĩị]/g, 'i').replace(/[óòỏõọôốồổỗộơớờởỡợ]/g, 'o')
+          .replace(/[úùủũụưứừửữự]/g, 'u').replace(/[ýỳỷỹỵ]/g, 'y').replace(/đ/g, 'd')
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        if (!h.id) h.id = id;
+        var a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = text;
+        a.className = 'level-' + h.tagName.charAt(1);
+        toc.appendChild(a);
+      });
+
+      var zoomState = new Map();
+      function setZoom(id, next) {
+        var node = document.getElementById(id);
+        if (!node) return;
+        var v = Math.max(0.45, Math.min(2.5, next));
+        zoomState.set(id, v);
+        node.style.transform = 'scale(' + v + ')';
+        var svgEl = node.querySelector('svg');
+        var svgW = svgEl ? (parseInt(svgEl.getAttribute('width')) || 1000) : 1000;
+        var svgH = svgEl ? (parseInt(svgEl.getAttribute('height')) || 480) : 480;
+        node.style.marginRight = ((v - 1) * svgW) + 'px';
+        node.style.marginBottom = ((v - 1) * svgH) + 'px';
+      }
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('button');
+        if (!t) return;
+        var inId = t.getAttribute('data-zoom-in');
+        var outId = t.getAttribute('data-zoom-out');
+        var resetId = t.getAttribute('data-zoom-reset');
+        if (inId) setZoom(inId, (zoomState.get(inId) || 1) + 0.15);
+        if (outId) setZoom(outId, (zoomState.get(outId) || 1) - 0.15);
+        if (resetId) setZoom(resetId, 1);
+      });
+    })();
+  </script>
+</body>
+
+</html>

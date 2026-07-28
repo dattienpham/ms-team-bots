@@ -18,7 +18,7 @@ if hasattr(sys.stdout, "reconfigure"):
 from dotenv import load_dotenv
 load_dotenv()
 
-from policybot.bot import PolicyBot
+from agents.policybot.bot import PolicyBot
 
 
 # ===== Mock infra (reuse pattern từ cli.py) =====
@@ -245,49 +245,6 @@ TEST_CASES: list[TestCase] = [
         ],
     ),
 
-    # ── COMMANDS ───────────────────────────────────────────────────────────
-
-    TestCase(
-        id="TC-12",
-        name="/reset → xoá conversation",
-        category="commands",
-        turns=[
-            Turn(input="Nghỉ phép mấy ngày?", expect_contains=["ngày"]),
-            Turn(
-                input="/reset",
-                expect_contains=["reset", "câu hỏi mới"],
-                note="Bot xác nhận đã reset",
-            ),
-        ],
-    ),
-
-    TestCase(
-        id="TC-13",
-        name="/direct → LLM trả lời thẳng bỏ qua clarify",
-        category="commands",
-        turns=[
-            Turn(
-                input="/direct Nghỉ?",
-                expect_contains=["ngày", "phép"],
-                expect_not_contains=["loại nghỉ", "BHYT"],
-                note="/direct inject hint → LLM phải ANSWER ngay dù câu ngắn",
-            )
-        ],
-    ),
-
-    TestCase(
-        id="TC-14",
-        name="/ticket khi không có pending → hướng dẫn",
-        category="commands",
-        turns=[
-            Turn(
-                input="/ticket",
-                expect_contains=["câu hỏi", "HR", "mô tả"],
-                note="Không có pending → bot hướng dẫn nhập câu hỏi trước",
-            )
-        ],
-    ),
-
     # ── EDGE CASES ─────────────────────────────────────────────────────────
 
     TestCase(
@@ -430,8 +387,8 @@ async def main(filter_str: str | None = None, case_id: str | None = None):
 
     for tc in cases:
         # Reset conversation trước mỗi TC
-        from policybot.conversation_log import clear_log
-        from policybot.bot import _pending_escalation
+        from shared.conversation_log import clear_log
+        from agents.policybot.bot import _pending_escalation
         clear_log(f"test-{tc.id}")
         _pending_escalation.pop(f"test-{tc.id}", None)
 

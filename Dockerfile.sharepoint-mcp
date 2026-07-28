@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY pyproject.toml .
+RUN pip install --no-cache-dir "mcp>=1.9.4" httpx uvicorn
+
+COPY shared/sharepoint_mcp.py shared/sharepoint_mcp.py
+
+EXPOSE 8003
+
+CMD ["python", "shared/sharepoint_mcp.py"]

@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HLS-TSA-01 — Technical Support Agent</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #11182a;
+      --panel-2: #151f34;
+      --text: #e7edf7;
+      --muted: #9fb0c7;
+      --line: #27344f;
+      --accent: #63e6be;
+      --accent-2: #8ab4ff;
+      --warn: #ffd166;
+      --danger: #ff7b7b;
+      --shadow: 0 18px 40px rgba(0, 0, 0, .35);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.58;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .toc {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      background: #0e1526;
+      padding: 22px 16px;
+    }
+
+    .toc-title {
+      font-weight: 760;
+      font-size: 15px;
+      margin: 0 0 6px;
+    }
+
+    .toc-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 18px;
+    }
+
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 7px 9px;
+      margin: 2px 0;
+      font-size: 13px;
+    }
+
+    .toc a:hover,
+    .toc a:focus {
+      background: #182238;
+      color: var(--text);
+      outline: none;
+    }
+
+    .toc .level-1 {
+      color: var(--text);
+      font-weight: 760;
+      margin-top: 10px;
+    }
+
+    .toc .level-2 {
+      padding-left: 14px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 42px clamp(22px, 4vw, 64px) 80px;
+    }
+
+    .doc {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2;
+      scroll-margin-top: 24px;
+    }
+
+    h1 {
+      font-size: 34px;
+      margin: 0 0 14px;
+    }
+
+    h2 {
+      font-size: 25px;
+      margin: 42px 0 18px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    h3 {
+      font-size: 19px;
+      margin: 28px 0 14px;
+      color: #dce8ff;
+    }
+
+    p {
+      color: #d8e2f1;
+      margin: 10px 0 14px;
+    }
+
+    blockquote {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-left: 3px solid var(--accent);
+      background: #101a2c;
+      color: #dce8ff;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 30px 0;
+    }
+
+    code {
+      background: #0a1222;
+      border: 1px solid #22304a;
+      border-radius: 6px;
+      padding: 1px 5px;
+      color: #d8f7ff;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .92em;
+    }
+
+    pre {
+      background: #0a1222;
+      border: 1px solid #22304a;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: #d8f7ff;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .88em;
+      overflow: auto;
+      margin: 16px 0;
+      line-height: 1.6;
+    }
+
+    ul,
+    ol {
+      padding-left: 22px;
+      color: #d8e2f1;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      margin: 16px 0 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 10px 12px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1a2540;
+      color: #f3f7ff;
+      font-weight: 740;
+      text-align: left;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:last-child,
+    th:last-child {
+      border-right: 0;
+    }
+
+    td {
+      color: #dbe5f3;
+    }
+
+    /* diagram card */
+    .diagram-card {
+      margin: 18px 0 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .diagram-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #131d31;
+    }
+
+    .diagram-head div p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .zoom-controls {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .zoom-controls button {
+      width: 38px;
+      height: 32px;
+      border: 1px solid #34435f;
+      background: #0b1425;
+      color: var(--text);
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 750;
+      font-size: 16px;
+    }
+
+    .zoom-controls button:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .diagram-viewport {
+      overflow: auto;
+      background: #081121;
+      padding: 18px;
+    }
+
+    .diagram-canvas {
+      transform-origin: 0 0;
+      transition: transform .16s ease;
+      width: max-content;
+    }
+
+    /* SVG shared classes */
+    .svg-title {
+      fill: #f3f7ff;
+      font-size: 20px;
+      font-weight: 760;
+    }
+
+    .svg-sub {
+      fill: var(--muted);
+      font-size: 13px;
+    }
+
+    .node rect {
+      fill: #182844;
+      stroke: #8ab4ff;
+      stroke-width: 1.4;
+    }
+
+    .node.accent rect {
+      stroke: #63e6be;
+      fill: #0e2820;
+    }
+
+    .node.warn rect {
+      stroke: #ffd166;
+      fill: #1e1a0a;
+    }
+
+    .node.danger rect {
+      stroke: #ff7b7b;
+      fill: #351b24;
+    }
+
+    .node.hr rect {
+      stroke: #c084fc;
+      fill: #1a1030;
+    }
+
+    .node text {
+      fill: #f3f7ff;
+      font-size: 14px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: 600;
+    }
+
+    .node.small text {
+      font-size: 12px;
+    }
+
+    .gateway polygon {
+      fill: #182844;
+      stroke: #ffd166;
+      stroke-width: 1.4;
+    }
+
+    .gateway text {
+      fill: #f8e7a1;
+      font-size: 13px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: 800;
+    }
+
+    .lane rect {
+      fill: #0d1625;
+      stroke: #27344f;
+    }
+
+    .lane text {
+      fill: #9fb0c7;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .arrow {
+      fill: none;
+      stroke: #8ab4ff;
+      stroke-width: 1.8;
+      marker-end: url(#arr);
+    }
+
+    .arrow.green {
+      stroke: #63e6be;
+      marker-end: url(#arr-g);
+    }
+
+    .arrow.yellow {
+      stroke: #ffd166;
+      marker-end: url(#arr-y);
+    }
+
+    .arrow.red {
+      stroke: #ff7b7b;
+      marker-end: url(#arr-r);
+    }
+
+    .arrow.purple {
+      stroke: #c084fc;
+      marker-end: url(#arr-p);
+    }
+
+    .badge {
+      font-size: 11px;
+      fill: #ffd166;
+      font-weight: 800;
+    }
+
+    .legend-dot {}
+
+    /* phase timeline */
+    .phase-row {
+      display: flex;
+      gap: 0;
+      margin: 18px 0 28px;
+    }
+
+    .phase-item {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-right: 0;
+      padding: 14px 16px;
+      background: var(--panel);
+    }
+
+    .phase-item:first-child {
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    .phase-item:last-child {
+      border-right: 1px solid var(--line);
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .phase-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .phase-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .phase-detail {
+      font-size: 12px;
+      color: #9fb0c7;
+      margin-top: 4px;
+    }
+
+    /* kpi cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 18px 0 28px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: var(--panel);
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .toc {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      main {
+        padding: 24px 16px 52px;
+      }
+
+      .phase-row {
+        flex-direction: column;
+      }
+
+      .phase-item {
+        border-right: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 0;
+      }
+
+      .phase-item:first-child {
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+
+      .phase-item:last-child {
+        border-bottom: 1px solid var(--line);
+        border-radius: 0 0 var(--radius) var(--radius);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+
+    <!-- TOC -->
+    <nav class="toc" aria-label="Mục lục">
+      <p class="toc-title">HLS-TSA-01</p>
+      <p class="toc-subtitle">Technical Support Agent — giải pháp cấp cao</p>
+      <a class="level-1" href="#top">Tổng quan</a>
+      <a class="level-2" href="#s1">1. Vấn đề</a>
+      <a class="level-2" href="#s2">2. Giải pháp</a>
+      <a class="level-2" href="#s3">3. Phạm vi hỗ trợ</a>
+      <a class="level-1" href="#s4">4. Luồng hoạt động</a>
+      <a class="level-2" href="#diag-main">Diagram — Luồng chính</a>
+      <a class="level-2" href="#diag-escalate">Diagram — Đóng vòng escalate</a>
+      <a class="level-2" href="#diag-hr">Diagram — HR Dashboard</a>
+      <a class="level-1" href="#s5">5. Dashboard sự cố</a>
+      <a class="level-1" href="#s6">6. Kho lịch sử sự cố</a>
+      <a class="level-1" href="#s7">7. Ticket chuyển cấp</a>
+      <a class="level-1" href="#s8">8. Giới hạn</a>
+      <a class="level-1" href="#s9">9. Trải nghiệm</a>
+      <!-- <a class="level-1" href="#s10">10. Hạ tầng</a>
+      <a class="level-1" href="#s11">11. Lộ trình</a>
+      <a class="level-1" href="#s12">12. Rủi ro</a>
+      <a class="level-1" href="#s13">13. KPI</a> -->
+    </nav>
+
+    <main>
+      <article class="doc">
+
+        <h1 id="top">Technical Support Agent</h1>
+        <blockquote>
+          <strong>Phiên bản:</strong> 1.0 &nbsp;|&nbsp;
+          <strong>Ngày:</strong> 2026-07-02 &nbsp;|&nbsp;
+          <strong>Người phụ trách:</strong> AIQ Team &nbsp;|&nbsp;
+          <strong>Đối tượng:</strong> Ban lãnh đạo · HR · IT · Các bên liên quan
+        </blockquote>
+
+        <!-- ═══════════════════════════════════ §1 ═══════════════════════════════════ -->
+        <h2 id="s1">1. Vấn đề đang gặp phải</h2>
+        <p>Mỗi khi máy tính gặp lỗi, nhân viên NOIS thường phải:</p>
+        <ul>
+          <li>Tự tra Google — ra nhiều kết quả, không biết cái nào đúng cho máy NOIS</li>
+          <li>Hỏi HR — HR không có tài liệu SOP, phải tự phán đoán hoặc hỏi lại 1 bạn technical bất kỳ (công ty hiện tại
+            chưa có IT support)</li>
+        </ul>
+        <p>Hệ quả: lỗi đơn giản mất 10–30 phút để có hướng dẫn; HR bị phân tâm bởi câu hỏi kỹ thuật ngoài chuyên môn;
+          khi chuyển cấp qua technical, người nhận phải hỏi lại từ đầu vì thiếu ngữ cảnh; không có kho lịch sử để học
+          lại hay phân tích xu hướng.</p>
+
+        <!-- ═══════════════════════════════════ §2 ═══════════════════════════════════ -->
+        <h2 id="s2">2. Giải pháp</h2>
+        <p><strong>Technical Support Agent</strong> là chatbot AI chạy trên <strong>cổng chat web nội bộ</strong>, giúp
+          nhân viên NOIS tự khắc phục lỗi máy tính ngay lập tức — không cần chờ HR, không cần tra Google.</p>
+        <p>Agent tra cứu <strong>kho lịch sử sự cố nội bộ</strong> và <strong>Internet</strong> để đưa ra hướng dẫn từng
+          bước. Khi lỗi cần quyền quản trị hoặc không thể giải quyết được qua nhiều lần thử, Agent tự động tổng hợp
+          ticket đầy đủ ngữ cảnh và gửi HR qua MS Teams. Mỗi ca thành công được ghi lại — tích lũy tri thức theo thời
+          gian.</p>
+
+        <!-- ═══════════════════════════════════ §3 ═══════════════════════════════════ -->
+        <h2 id="s3">3. Phạm vi hỗ trợ</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trong phạm vi — nhân viên tự xử lý</th>
+                <th>Ngoài phạm vi — chuyển cấp ngay</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  Không kết nối Wi-Fi, Bluetooth<br>
+                  Outlook / Teams không đăng nhập<br>
+                  Lỗi Office cơ bản<br>
+                  Trình duyệt chậm, đầy cache<br>
+                  Máy khởi động chậm, startup thừa<br>
+                  Cài đặt cá nhân sai (ngôn ngữ, bàn phím)<br>
+                  Cập nhật app từ Microsoft Store
+                </td>
+                <td>
+                  Cài/gỡ phần mềm ngoài Store<br>
+                  Cài lại / nâng cấp Windows<br>
+                  Sửa Registry, Group Policy, cấu hình mạng<br>
+                  Quản lý tài khoản, đặt lại mật khẩu domain<br>
+                  Thay linh kiện phần cứng<br>
+                  Nghi nhiễm mã độc
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ═══════════════════════════════════ §4 ═══════════════════════════════════ -->
+        <h2 id="s4">4. Luồng hoạt động</h2>
+
+        <!-- ─── Diagram 1: Main Flow ─── -->
+        <h3 id="diag-main">Diagram — Luồng chính (To-Be)</h3>
+        <div class="diagram-card" id="dc1">
+          <div class="diagram-head">
+            <div>
+              <h4>Luồng xử lý Technical Support Agent</h4>
+              <p>Từ báo lỗi → hỏi bước đã thử → research → hướng dẫn → HITL → escalate (user xác nhận trước khi gửi)</p>
+            </div>
+            <div class="zoom-controls">
+              <button onclick="zoom('dc1',-0.2)" title="Thu nhỏ">−</button>
+              <button onclick="zoom('dc1', 0.2)" title="Phóng to">+</button>
+              <button onclick="reset('dc1')" title="Reset">↺</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas" id="dc1-canvas">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 0 870 1120" width="870" height="1120">
+                <defs>
+                  <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#555" />
+                  </marker>
+                  <marker id="arr-r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#e57373" />
+                  </marker>
+                  <marker id="arr-g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#5bbfa0" />
+                  </marker>
+                </defs>
+
+                <!-- cx=220, node w=280, x=80 -->
+
+                <!-- ── User message ── y=30 -->
+                <rect x="80" y="30" width="280" height="50" rx="10" fill="#f5f0eb" stroke="#c8bfb5"
+                  stroke-width="1.5" />
+                <text x="220" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#3a3530">User
+                  message</text>
+                <line x1="220" y1="80" x2="220" y2="108" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── B1: Hỏi bước đã thử ── y=108 -->
+                <rect x="80" y="108" width="280" height="62" rx="10" fill="#f5f0eb" stroke="#c8bfb5"
+                  stroke-width="1.5" />
+                <text x="220" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3530">Hỏi bước
+                  đã thử</text>
+                <text x="220" y="154" text-anchor="middle" font-size="12" fill="#6b6158">Tránh đề xuất step user đã
+                  làm</text>
+                <line x1="220" y1="170" x2="220" y2="198" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── Gateway: Cần hỏi thêm? ── center=(220,222) -->
+                <polygon points="220,198 298,222 220,246 142,222" fill="#f5f0eb" stroke="#888" stroke-width="1.5" />
+                <text x="220" y="217" text-anchor="middle" font-size="12" fill="#3a3530">Cần hỏi</text>
+                <text x="220" y="232" text-anchor="middle" font-size="12" fill="#3a3530">thêm?</text>
+
+                <!-- YES → right loop back -->
+                <line x1="298" y1="222" x2="440" y2="222" stroke="#888" stroke-width="1.5" marker-end="url(#arr)" />
+                <text x="310" y="216" font-size="11" fill="#888">Có</text>
+                <rect x="440" y="198" width="150" height="50" rx="8" fill="#f5f0eb" stroke="#c8bfb5"
+                  stroke-width="1.5" />
+                <text x="515" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#3a3530">Hỏi
+                  thêm</text>
+                <text x="515" y="237" text-anchor="middle" font-size="11" fill="#6b6158">dựa trên foundation
+                  knowledge</text>
+                <path d="M515,248 L515,270 L220,270 L220,246" fill="none" stroke="#888" stroke-width="1.5"
+                  stroke-dasharray="4,3" marker-end="url(#arr)" />
+
+                <!-- NO → down -->
+                <text x="134" y="262" font-size="11" fill="#888">Không</text>
+                <line x1="220" y1="246" x2="220" y2="290" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── B2: Research ── y=290 -->
+                <rect x="80" y="290" width="280" height="68" rx="10" fill="#c8f0e8" stroke="#5bbfa0" stroke-width="2" />
+                <text x="220" y="318" text-anchor="middle" font-size="15" font-weight="700"
+                  fill="#1a4a3a">Research</text>
+                <text x="220" y="338" text-anchor="middle" font-size="12" fill="#2a6a54">Log history trước → Web search
+                  sau</text>
+                <line x1="220" y1="358" x2="220" y2="386" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── B3: Đề xuất giải pháp ── y=386 -->
+                <rect x="80" y="386" width="280" height="62" rx="10" fill="#c8f0e8" stroke="#5bbfa0" stroke-width="2" />
+                <text x="220" y="412" text-anchor="middle" font-size="15" font-weight="700" fill="#1a4a3a">Đề xuất
+                  giải pháp</text>
+                <text x="220" y="432" text-anchor="middle" font-size="12" fill="#2a6a54">Hướng dẫn user thực hiện</text>
+                <line x1="220" y1="448" x2="220" y2="476" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── B4: HITL ── y=476 -->
+                <rect x="80" y="476" width="280" height="62" rx="10" fill="#c8f0e8" stroke="#5bbfa0" stroke-width="2" />
+                <text x="220" y="502" text-anchor="middle" font-size="15" font-weight="700" fill="#1a4a3a">HITL</text>
+                <text x="220" y="522" text-anchor="middle" font-size="12" fill="#2a6a54">Chờ phản hồi của user</text>
+                <line x1="220" y1="538" x2="220" y2="566" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── Gateway: Giải quyết được? ── center=(220,590) -->
+                <polygon points="220,566 300,590 220,614 140,590" fill="#f5f0eb" stroke="#888" stroke-width="1.5" />
+                <text x="220" y="585" text-anchor="middle" font-size="12" fill="#3a3530">Giải quyết</text>
+                <text x="220" y="600" text-anchor="middle" font-size="12" fill="#3a3530">được?</text>
+
+                <!-- Research tiếp → right loop -->
+                <line x1="300" y1="590" x2="440" y2="590" stroke="#888" stroke-width="1.5" marker-end="url(#arr)" />
+                <text x="308" y="584" font-size="11" fill="#888">Research tiếp</text>
+                <rect x="440" y="566" width="150" height="50" rx="8" fill="#c8f0e8" stroke="#5bbfa0"
+                  stroke-width="1.5" />
+                <text x="515" y="587" text-anchor="middle" font-size="12" font-weight="700" fill="#1a4a3a">Research
+                  lại</text>
+                <text x="515" y="605" text-anchor="middle" font-size="11" fill="#2a6a54">tối đa 3 vòng</text>
+                <path d="M515,616 L515,450 L360,450 L360,417 L360,290" fill="none" stroke="#5bbfa0" stroke-width="1.5"
+                  stroke-dasharray="4,3" marker-end="url(#arr-g)" />
+
+                <!-- YES (Có) → left branch → Ghi log tự giải quyết -->
+                <line x1="140" y1="590" x2="30" y2="590" stroke="#888" stroke-width="1.5" />
+                <text x="44" y="584" font-size="11" fill="#888">Có</text>
+                <line x1="30" y1="590" x2="30" y2="670" stroke="#888" stroke-width="1.5" marker-end="url(#arr)" />
+                <rect x="-110" y="670" width="180" height="56" rx="10" fill="#f5f0eb" stroke="#c8bfb5"
+                  stroke-width="1.5" />
+                <text x="-20" y="694" text-anchor="middle" font-size="13" font-weight="700" fill="#3a3530">Ghi
+                  log</text>
+                <text x="-20" y="712" text-anchor="middle" font-size="11" fill="#6b6158">tự giải quyết</text>
+
+                <!-- Hết cách → down → B5 -->
+                <text x="156" y="638" font-size="11" fill="#888">Hết cách</text>
+                <line x1="220" y1="614" x2="220" y2="660" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── B5: Xác nhận ticket ── y=660 -->
+                <rect x="80" y="660" width="280" height="62" rx="10" fill="#fce8e8" stroke="#e0a0a0" stroke-width="2" />
+                <text x="220" y="684" text-anchor="middle" font-size="15" font-weight="700" fill="#b03030">Escalate
+                  ticket</text>
+                <text x="220" y="704" text-anchor="middle" font-size="12" fill="#c05050">Hiển thị nội dung — user
+                  xác nhận</text>
+                <line x1="220" y1="722" x2="220" y2="750" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── Gateway: User xác nhận? ── center=(220,774) -->
+                <polygon points="220,750 298,774 220,798 142,774" fill="#f5f0eb" stroke="#888" stroke-width="1.5" />
+                <text x="220" y="769" text-anchor="middle" font-size="12" fill="#3a3530">User</text>
+                <text x="220" y="784" text-anchor="middle" font-size="12" fill="#3a3530">xác nhận?</text>
+
+                <!-- Huỷ → right -->
+                <line x1="298" y1="774" x2="440" y2="774" stroke="#888" stroke-width="1.5" marker-end="url(#arr)" />
+                <text x="308" y="768" font-size="11" fill="#888">Huỷ</text>
+                <rect x="440" y="750" width="150" height="50" rx="8" fill="#f5f0eb" stroke="#c8bfb5"
+                  stroke-width="1.5" />
+                <text x="515" y="771" text-anchor="middle" font-size="12" font-weight="700" fill="#3a3530">Kết
+                  thúc</text>
+                <text x="515" y="789" text-anchor="middle" font-size="11" fill="#6b6158">không escalate</text>
+
+                <!-- Xác nhận → down -->
+                <text x="150" y="820" font-size="11" fill="#888">Xác nhận</text>
+                <line x1="220" y1="798" x2="220" y2="832" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── B6: Gửi ticket + Ghi log ── y=832 -->
+                <rect x="80" y="832" width="280" height="68" rx="10" fill="#fce8e8" stroke="#e0a0a0" stroke-width="2" />
+                <text x="220" y="859" text-anchor="middle" font-size="15" font-weight="700" fill="#b03030">Gửi
+                  ticket</text>
+                <text x="220" y="879" text-anchor="middle" font-size="12" fill="#c05050">gửi ticket qua teams
+                  chat</text>
+                <line x1="220" y1="900" x2="220" y2="928" stroke="#888" stroke-width="1.8" marker-end="url(#arr)" />
+
+                <!-- ── HR / IT xử lý ── y=928 -->
+                <rect x="80" y="928" width="280" height="50" rx="10" fill="#f5f0eb" stroke="#c8bfb5"
+                  stroke-width="1.5" />
+                <text x="220" y="958" text-anchor="middle" font-size="16" font-weight="700" fill="#3a3530">HR / IT xử
+                  lý</text>
+
+                <!-- ── LEGEND ── y=990 -->
+                <rect x="40" y="990" width="580" height="110" rx="8" fill="#f9f6f2" stroke="#c8bfb5" stroke-width="1" />
+                <rect x="60" y="1008" width="20" height="20" rx="4" fill="#f5f0eb" stroke="#c8bfb5"
+                  stroke-width="1.5" />
+                <text x="88" y="1023" font-size="12" fill="#3a3530">Cố định — theo rule đã định</text>
+                <rect x="60" y="1036" width="20" height="20" rx="4" fill="#c8f0e8" stroke="#5bbfa0" stroke-width="2" />
+                <text x="88" y="1051" font-size="12" fill="#3a3530">Agent tự quyết định (dynamic)</text>
+                <rect x="60" y="1064" width="20" height="20" rx="4" fill="#fce8e8" stroke="#e0a0a0" stroke-width="2" />
+                <text x="88" y="1079" font-size="12" fill="#3a3530">Escalate — cần xác nhận user trước khi gửi</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── Diagram 2: Escalation close loop ─── -->
+        <h3 id="diag-escalate">Diagram — Đóng vòng sau escalate</h3>
+        <div class="diagram-card" id="dc2">
+          <div class="diagram-head">
+            <div>
+              <h4>Vòng đóng ca khi chuyển cấp (Hướng B)</h4>
+              <p>Ticket → HR/IT xử lý → HR notify → nhân viên quay lại → điền form → ghi lịch sử</p>
+            </div>
+            <div class="zoom-controls">
+              <button onclick="zoom('dc2',-0.2)">−</button>
+              <button onclick="zoom('dc2', 0.2)">+</button>
+              <button onclick="reset('dc2')">↺</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas" id="dc2-canvas">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 220" width="1100" height="220">
+                <defs>
+                  <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#8ab4ff" />
+                  </marker>
+                  <marker id="a2g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#63e6be" />
+                  </marker>
+                  <marker id="a2r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#ff7b7b" />
+                  </marker>
+                  <marker id="a2p" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#c084fc" />
+                  </marker>
+                </defs>
+
+                <!-- Node 1: Agent tổng hợp ticket — LLM -->
+                <g class="node" transform="translate(20,80)">
+                  <rect x="0" y="0" width="160" height="72" rx="8" />
+                  <text x="80" y="20">Agent tổng hợp</text>
+                  <text x="80" y="38" style="font-size:11px;fill:#aac4e8">ticket + context đầy đủ</text>
+                  <rect x="8" y="50" width="144" height="14" rx="3" fill="#1a2010" stroke="#a3e635"
+                    stroke-width="0.8" />
+                  <text x="80" y="61" style="font-size:9px;fill:#a3e635;font-weight:700">LLM: sinh nội dung
+                    ticket</text>
+                </g>
+                <line x1="180" y1="116" x2="220" y2="116" stroke="#8ab4ff" stroke-width="1.8" fill="none"
+                  marker-end="url(#a2)" />
+
+                <!-- Node 2: Gửi MS Teams -->
+                <g class="node warn" transform="translate(220,80)">
+                  <rect x="0" y="0" width="160" height="60" rx="8" />
+                  <text x="80" y="22">Gửi MS Teams</text>
+                  <text x="80" y="42" style="font-size:11px;fill:#f5dca0">tài khoản dịch vụ → HR</text>
+                </g>
+                <line x1="380" y1="110" x2="420" y2="110" stroke="#ffd166" stroke-width="1.8" fill="none"
+                  marker-end="url(#a2p)" />
+
+                <!-- Node 3: HR/IT xử lý -->
+                <g class="node hr" transform="translate(420,80)">
+                  <rect x="0" y="0" width="160" height="60" rx="8" />
+                  <text x="80" y="22">HR / IT xử lý</text>
+                  <text x="80" y="42" style="font-size:11px;fill:#d4aaff">bên ngoài hệ thống</text>
+                </g>
+                <line x1="580" y1="110" x2="620" y2="110" stroke="#c084fc" stroke-width="1.8" fill="none"
+                  marker-end="url(#a2p)" />
+
+                <!-- Node 4: HR thông báo -->
+                <g class="node hr" transform="translate(620,80)">
+                  <rect x="0" y="0" width="160" height="60" rx="8" />
+                  <text x="80" y="22">HR thông báo</text>
+                  <text x="80" y="42" style="font-size:11px;fill:#d4aaff">nhân viên (Teams/email)</text>
+                </g>
+                <line x1="780" y1="110" x2="820" y2="110" stroke="#c084fc" stroke-width="1.8" fill="none"
+                  marker-end="url(#a2g)" />
+
+                <!-- Node 5: Nhân viên quay lại điền form -->
+                <g class="node accent" transform="translate(820,80)">
+                  <rect x="0" y="0" width="170" height="60" rx="8" />
+                  <text x="85" y="22">Nhân viên quay lại</text>
+                  <text x="85" y="42" style="font-size:11px;fill:#a3e8d4">điền form đóng ca</text>
+                </g>
+                <line x1="990" y1="110" x2="1025" y2="110" stroke="#63e6be" stroke-width="1.8" fill="none"
+                  marker-end="url(#a2g)" />
+
+                <!-- Node 6: Ghi lịch sử -->
+                <g class="node accent" transform="translate(1025,80)">
+                  <rect x="0" y="0" width="60" height="60" rx="8" />
+                  <text x="30" y="20">Ghi</text>
+                  <text x="30" y="40">lịch sử</text>
+                </g>
+
+                <!-- Step labels -->
+                <text x="100" y="72" style="font-size:10px;fill:#9fb0c7;text-anchor:middle">1</text>
+                <text x="300" y="72" style="font-size:10px;fill:#9fb0c7;text-anchor:middle">2</text>
+                <text x="500" y="72" style="font-size:10px;fill:#9fb0c7;text-anchor:middle">3</text>
+                <text x="700" y="72" style="font-size:10px;fill:#9fb0c7;text-anchor:middle">4</text>
+                <text x="905" y="72" style="font-size:10px;fill:#9fb0c7;text-anchor:middle">5</text>
+                <text x="1055" y="72" style="font-size:10px;fill:#9fb0c7;text-anchor:middle">6</text>
+
+                <!-- Note: v1 does not track HR progress real-time -->
+                <g transform="translate(420,160)">
+                  <rect x="0" y="0" width="360" height="46" rx="6" fill="#1e1a0a" stroke="#ffd166" stroke-width="1" />
+                  <text x="12" y="18" style="font-size:11px;fill:#ffd166;font-weight:700">⚠ Lưu ý</text>
+                  <text x="12" y="34" style="font-size:11px;fill:#d8e2f1">Agent không theo dõi tiến độ HR real-time.
+                    Nhân viên chờ HR thông báo chủ động.</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── Diagram 3: HR Dashboard ─── -->
+        <h3 id="diag-hr">Diagram — Dashboard sự cố (Giai đoạn 1)</h3>
+        <div class="diagram-card" id="dc3">
+          <div class="diagram-head">
+            <div>
+              <h4>Luồng Dashboard sự cố</h4>
+              <p>Bất kỳ ai truy cập → hỏi Agent → truy vấn kho lịch sử → kết quả phân tích (không yêu cầu đăng
+                nhập/RBAC)</p>
+            </div>
+            <div class="zoom-controls">
+              <button onclick="zoom('dc3',-0.2)">−</button>
+              <button onclick="zoom('dc3', 0.2)">+</button>
+              <button onclick="reset('dc3')">↺</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas" id="dc3-canvas">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 200" width="860" height="200">
+                <defs>
+                  <marker id="a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#8ab4ff" />
+                  </marker>
+                  <marker id="a3g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#63e6be" />
+                  </marker>
+                </defs>
+
+                <!-- User: truy cập -->
+                <g class="node" transform="translate(20,70)">
+                  <rect x="0" y="0" width="160" height="60" rx="8" />
+                  <text x="80" y="22">Người dùng</text>
+                  <text x="80" y="42" style="font-size:11px;fill:#aac4e8">HR hoặc nhân viên</text>
+                </g>
+                <line x1="180" y1="100" x2="220" y2="100" stroke="#8ab4ff" stroke-width="1.8" fill="none"
+                  marker-end="url(#a3)" />
+
+                <!-- Hỏi Agent -->
+                <g class="node" transform="translate(220,70)">
+                  <rect x="0" y="0" width="180" height="60" rx="8" />
+                  <text x="90" y="22">Hỏi Agent</text>
+                  <text x="90" y="42" style="font-size:11px;fill:#aac4e8">"Tháng này lỗi gì nhiều?"</text>
+                </g>
+                <line x1="400" y1="100" x2="440" y2="100" stroke="#8ab4ff" stroke-width="1.8" fill="none"
+                  marker-end="url(#a3)" />
+
+                <!-- Agent truy vấn DB -->
+                <g class="node" transform="translate(440,70)">
+                  <rect x="0" y="0" width="160" height="60" rx="8" />
+                  <text x="80" y="22">Agent truy vấn</text>
+                  <text x="80" y="42" style="font-size:11px;fill:#aac4e8">Kho lịch sử sự cố</text>
+                </g>
+                <line x1="600" y1="100" x2="640" y2="100" stroke="#8ab4ff" stroke-width="1.8" fill="none"
+                  marker-end="url(#a3g)" />
+
+                <!-- Kết quả -->
+                <g class="node accent" transform="translate(640,50)">
+                  <rect x="0" y="0" width="200" height="110" rx="8" />
+                  <text x="100" y="20">Kết quả phân tích</text>
+                  <text x="100" y="42" style="font-size:11px;fill:#a3e8d4">• Top lỗi phổ biến</text>
+                  <text x="100" y="58" style="font-size:11px;fill:#a3e8d4">• Tỉ lệ tự xử lý vs escalate</text>
+                  <text x="100" y="74" style="font-size:11px;fill:#a3e8d4">• Phân bổ theo phòng ban</text>
+                  <text x="100" y="90" style="font-size:11px;fill:#a3e8d4">• Thiết bị hay gặp sự cố</text>
+                </g>
+
+                <!-- Note: phase 2 RBAC
+                <g transform="translate(20,150)">
+                  <rect x="0" y="0" width="600" height="38" rx="6" fill="#1e1a0a" stroke="#ffd166" stroke-width="1" />
+                  <text x="12" y="16" style="font-size:11px;fill:#ffd166;font-weight:700">Giai đoạn 1:</text>
+                  <text x="82" y="16" style="font-size:11px;fill:#d8e2f1">Không có RBAC — toàn bộ dashboard mở cho tất
+                    cả người dùng.</text>
+                  <text x="12" y="30" style="font-size:11px;fill:#ffd166;font-weight:700">Giai đoạn 2:</text>
+                  <text x="82" y="30" style="font-size:11px;fill:#d8e2f1">RBAC qua Azure AD — nhân viên chỉ thấy ca của
+                    mình, HR truy cập toàn bộ.</text>
+                </g> -->
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ §5 ═══════════════════════════════════ -->
+        <h2 id="s5">5. Dashboard sự cố</h2>
+
+        <pre>HR:     "Tháng này lỗi gì nhiều nhất?"
+
+Agent:  Top 3 lỗi tháng 7/2026:
+        1. Không kết nối Wi-Fi — 12 ca (tự xử lý: 10, chuyển cấp: 2)
+        2. Outlook không đăng nhập — 8 ca (tự xử lý: 7, chuyển cấp: 1)
+        3. Máy khởi động chậm — 6 ca (tự xử lý: 6, chuyển cấp: 0)
+        Tỉ lệ tự xử lý tổng: 88%.</pre>
+        <p>Agent tổng hợp theo yêu cầu: theo loại lỗi, theo thiết bị, theo phòng ban, theo thời gian, tỉ lệ tự xử lý vs
+          chuyển cấp.</p>
+
+
+        <!-- ═══════════════════════════════════ §6 ═══════════════════════════════════ -->
+        <h2 id="s6">6. Kho lịch sử sự cố — dữ liệu ghi lại</h2>
+        <p>Mỗi ca đã xử lý (tự xử lý hoặc escalate) là 1 bản ghi. <strong>Ca tự xử lý:</strong> Agent ghi tự động khi
+          nhân viên xác nhận xong. <strong>Ca escalate:</strong> ghi khi HR xử lý xong → nhân viên điền form đóng ca →
+          Agent lưu.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trường</th>
+                <th>Bắt buộc?</th>
+                <th>Ai ghi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- <tr>
+                <td>Mã sự cố (vd TSA-2026-0001)</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự sinh</td>
+              </tr> -->
+              <tr>
+                <td>Tên nhân viên</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Phòng ban</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Loại lỗi (Phần cứng / Phần mềm)</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <!-- <tr>
+                <td>Mã thiết bị</td>
+                <td>Bắt buộc nếu phần cứng</td>
+                <td>Nhân viên trả lời qua chat</td>
+              </tr> -->
+              <tr>
+                <td>Thời điểm xảy ra lỗi</td>
+                <td>Bắt buộc</td>
+                <td>Nhân viên trả lời qua chat</td>
+              </tr>
+              <tr>
+                <td>Triệu chứng</td>
+                <td>Bắt buộc</td>
+                <td>Nhân viên trả lời qua chat</td>
+              </tr>
+              <tr>
+                <td>Mức độ khẩn cấp</td>
+                <td>Bắt buộc</td>
+                <td>Nhân viên trả lời qua chat</td>
+              </tr>
+              <tr>
+                <td>Kết quả phân loại</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Cần quyền quản trị?</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Nguồn tra cứu (mã bản ghi / URL)</td>
+                <td>Tuỳ chọn</td>
+                <td>Agent tự động</td>
+              </tr>
+              <!-- <tr>
+                <td>Số vòng hướng dẫn</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr> -->
+              <tr>
+                <td>Giải pháp agent đề xuất</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Giải pháp cuối</td>
+                <td>Bắt buộc</td>
+                <td>Nhân viên trả lời qua chat</td>
+              </tr>
+              <tr>
+                <td>Kết quả (Đã xử lý / Chuyển cấp HR)</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Có chuyển cấp?</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Mã ticket</td>
+                <td>Bắt buộc nếu chuyển cấp</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Lý do chuyển cấp</td>
+                <td>Bắt buộc</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Ghi chú</td>
+                <td>Tuỳ chọn</td>
+                <td>Nhân viên điền form</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="s7">7. Ticket chuyển cấp</h2>
+        <p>Khi escalate, Agent tổng hợp toàn bộ ngữ cảnh hội thoại thành ticket và gửi HR qua MS Teams (Power Automate).
+          Ticket bao gồm các trường sau:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trường</th>
+                <th>Ví dụ</th>
+                <th>Nguồn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Mã ticket (vd TCK-A1B2C3)</td>
+                <td>TCK-4F9E2A</td>
+                <td>Agent tự sinh</td>
+              </tr>
+              <tr>
+                <td>Thời điểm gửi</td>
+                <td>06/07/2026 14:35</td>
+                <td>Agent tự động (Asia/Ho_Chi_Minh)</td>
+              </tr>
+              <tr>
+                <td>Nhân viên</td>
+                <td>Nguyễn Văn A</td>
+                <td>Từ hội thoại</td>
+              </tr>
+              <tr>
+                <td>Phòng ban</td>
+                <td>Kế toán</td>
+                <td>Từ hội thoại</td>
+              </tr>
+              <!-- <tr>
+                <td>Mã thiết bị</td>
+                <td>NOIS-PC-042</td>
+                <td>Từ hội thoại</td>
+              </tr> -->
+              <tr>
+                <td>Triệu chứng</td>
+                <td>Không kết nối Wi-Fi từ 8h sáng</td>
+                <td>Từ hội thoại</td>
+              </tr>
+              <tr>
+                <td>Mức độ khẩn cấp</td>
+                <td>Cao</td>
+                <td>Từ hội thoại</td>
+              </tr>
+              <tr>
+                <td>Các bước đã thử</td>
+                <td>Tắt/bật Wi-Fi → reset network adapter</td>
+                <td>Agent tổng hợp từ hội thoại</td>
+              </tr>
+              <tr>
+                <td>Lý do chuyển cấp</td>
+                <td>Đã qua 3 vòng hướng dẫn, chưa khắc phục được</td>
+                <td>Agent tự động</td>
+              </tr>
+              <tr>
+                <td>Gợi ý xử lý</td>
+                <td>Kiểm tra driver Wi-Fi hoặc cấu hình mạng nội bộ</td>
+                <td>Agent sinh</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+
+        <h2 id="s8">8. Những gì Agent KHÔNG làm</h2>
+        <ul>
+          <li><strong>Tự thực thi sửa lỗi</strong> — chỉ hướng dẫn, không điều khiển từ xa hay chạy lệnh trên máy nhân
+            viên</li>
+          <li><strong>Hướng dẫn tác vụ cần quyền quản trị</strong> — luôn chuyển cấp cho HR/IT</li>
+          <li><strong>Trả lời câu hỏi chính sách / HR</strong> — chuyển sang PolicyBot</li>
+          <li><strong>Theo dõi tiến độ HR real-time</strong> — v1 không tích hợp ticketing system phía HR</li>
+        </ul>
+
+        <!-- ═══════════════════════════════════ §7 ═══════════════════════════════════ -->
+        <h2 id="s9">9. Trải nghiệm người dùng</h2>
+        <pre>Nhân viên:  "Máy mình không kết nối được Wi-Fi từ sáng giờ"
+
+Agent:      Để mình hỗ trợ, bạn cho mình biết thêm:
+            • Thời điểm bắt đầu gặp lỗi?
+            • Mức độ khẩn cấp (Thấp / Trung bình / Cao / Nghiêm trọng)?
+            (Loại lỗi: Phần mềm — đã ghi nhận)
+
+Nhân viên:  Từ 8h sáng, mức Cao vì đang cần họp online
+
+Agent:      [Vòng 1 — nguồn: TSA-2026-0047]
+            Thử các bước sau:
+            1. Bấm vào icon Wi-Fi góc phải taskbar
+            2. Tắt Wi-Fi → đợi 5 giây → bật lại
+            3. Chọn lại mạng NOIS-Office và kết nối
+            Bạn thử xong cho mình biết kết quả nhé.
+
+Nhân viên:  Vẫn không được
+
+Agent:      [Vòng 2 — nguồn: Microsoft Support]
+            Thử reset network adapter:
+            1. Mở Command Prompt (tìm "cmd" trong Start)
+            2. Gõ: netsh winsock reset
+            3. Khởi động lại máy</pre>
+
+        <!-- ═══════════════════════════════════ §8 ═══════════════════════════════════
+        <h2 id="s10">10. Hạ tầng và bảo mật</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thành phần</th>
+                <th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Giao diện</td>
+                <td>Cổng chat web nội bộ — không cần cài thêm gì</td>
+              </tr>
+              <tr>
+                <td>Kênh chuyển cấp</td>
+                <td>MS Teams — ticket gửi từ tài khoản dịch vụ chuyên dụng</td>
+              </tr>
+              <tr>
+                <td>Kho lịch sử sự cố</td>
+                <td>Lưu nội bộ, mỗi ca là 1 bản ghi với ~20 trường dữ liệu</td>
+              </tr>
+              <tr>
+                <td>Tra cứu Internet</td>
+                <td>Dữ liệu được ẩn danh (loại bỏ PII) trước khi gửi ra ngoài</td>
+              </tr>
+              <tr>
+                <td>Phân quyền</td>
+                <td>Giai đoạn 1 — không có RBAC, dashboard mở cho tất cả người dùng; giai đoạn 2 — RBAC qua Azure AD
+                  (nhân viên chỉ thấy ca của mình, HR truy cập toàn bộ)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        ═══════════════════════════════════ §9 ═══════════════════════════════════ -->
+        <!-- <h2 id="s11">11. Lộ trình triển khai</h2>
+        <div class="phase-row">
+          <div class="phase-item">
+            <div class="phase-label">Giai đoạn 1</div>
+            <div class="phase-title">Go-live</div>
+            <div class="phase-detail">Cổng chat web + Agent · Kho lịch sử · Tích hợp MS Teams · Dashboard mở (không
+              RBAC)</div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-label">Giai đoạn 2 — 3–6 tháng sau</div>
+            <div class="phase-title">Nâng cấp</div>
+            <div class="phase-detail">SOP nội bộ làm nguồn ưu tiên · Tích hợp inventory · Dashboard HR nâng cao · Phản
+              hồi 👍/👎</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng mục</th>
+                <th>Bên chịu trách nhiệm</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cổng chat web nội bộ + Agent</td>
+                <td>AIQ</td>
+                <td>Phát triển</td>
+              </tr>
+              <tr>
+                <td>Kho lịch sử sự cố (schema + DB)</td>
+                <td>AIQ</td>
+                <td>Phát triển</td>
+              </tr>
+              <tr>
+                <td>Tích hợp MS Teams (tài khoản dịch vụ)</td>
+                <td>HR Team</td>
+                <td>Chờ cấp tài khoản</td>
+              </tr>
+              <tr>
+                <td>RBAC định danh Nhân viên / HR</td>
+                <td>AIQ + IT Admin</td>
+                <td>Giai đoạn 2</td>
+              </tr>
+              <tr>
+                <td>Chạy thử bộ test case (20 ca mẫu)</td>
+                <td>AIQ + HR</td>
+                <td>Chờ go-live</td>
+              </tr>
+            </tbody>
+          </table>
+        </div> -->
+
+        <!-- ═══════════════════════════════════ §10 ═══════════════════════════════════
+        <h2 id="s12">12. Rủi ro và cách xử lý</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rủi ro</th>
+                <th>Khả năng</th>
+                <th>Cách xử lý</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Agent hướng dẫn sai, nhân viên làm hỏng máy</td>
+                <td>Thấp</td>
+                <td>Chỉ hướng dẫn tác vụ người dùng thường; tác vụ nguy hiểm luôn chuyển cấp</td>
+              </tr>
+              <tr>
+                <td>Kho lịch sử rỗng lúc đầu, hướng dẫn kém chính xác</td>
+                <td>Cao (ban đầu)</td>
+                <td>Fallback Internet; kho dày dần theo thời gian</td>
+              </tr>
+              <tr>
+                <td>Nhân viên không quay lại điền form đóng ca</td>
+                <td>Trung bình</td>
+                <td>HR chủ động nhắc khi thông báo đã xử lý xong</td>
+              </tr>
+              <tr>
+                <td>Tài khoản Teams dịch vụ chưa được cấp</td>
+                <td>Trung bình</td>
+                <td>Block luồng chuyển cấp — cần HR Team ưu tiên</td>
+              </tr>
+              <tr>
+                <td>PII lọt ra ngoài khi tra cứu Internet</td>
+                <td>Thấp</td>
+                <td>Bước ẩn danh bắt buộc trước khi gửi request</td>
+              </tr>
+            </tbody>
+          </table>
+        </div> -->
+
+        <!-- ═══════════════════════════════════ §11 ═══════════════════════════════════
+        <h2 id="s13">13. Chỉ số thành công (sau 3 tháng go-live)</h2>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val">≥ 70%</div>
+            <div class="kpi-label">Tỉ lệ ca tự xử lý thành công</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">&lt; 1 phút</div>
+            <div class="kpi-label">Thời gian nhận hướng dẫn đầu tiên</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">≥ 60%</div>
+            <div class="kpi-label">Giảm ca kỹ thuật dồn về HR</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">100%</div>
+            <div class="kpi-label">Ca escalate có ticket đầy đủ ngữ cảnh</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">≥ 80%</div>
+            <div class="kpi-label">Ca escalate được ghi lịch sử</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">≥ 4/5</div>
+            <div class="kpi-label">Mức độ hài lòng nhân viên</div>
+          </div>
+        </div> -->
+
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const scales = {};
+    function zoom(id, delta) {
+      scales[id] = Math.min(3, Math.max(0.3, (scales[id] || 1) + delta));
+      document.getElementById(id + '-canvas').style.transform = `scale(${scales[id]})`;
+    }
+    function reset(id) {
+      scales[id] = 1;
+      document.getElementById(id + '-canvas').style.transform = 'scale(1)';
+    }
+  </script>
+</body>
+
+</html>

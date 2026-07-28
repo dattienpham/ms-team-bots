@@ -1,6 +1,6 @@
 """Tests for HR ticket email rendering (no live SMTP)."""
 import pytest
-from policybot.ticket_service import build_ticket_html, TicketInfo
+from shared.ticket_service import build_ticket_html, TicketInfo
 
 
 def _base_ticket() -> TicketInfo:

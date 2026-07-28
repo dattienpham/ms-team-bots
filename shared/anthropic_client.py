@@ -97,10 +97,6 @@ def format_retrieved_chunks(chunks: list[dict]) -> str:
         parts.append(c["text"])
         parts.append("")  # blank line between docs
     parts.append("</retrieved_documents>")
-    parts.append("")
-    parts.append("Hãy dựa trên các đoạn tài liệu trên để trả lời câu hỏi của user. "
-                 "Cite source bằng định dạng `[Document N]` khi reference. "
-                 "Nếu tài liệu không cover được câu hỏi → `[ESCALATE]`.")
     return "\n".join(parts)
 
 

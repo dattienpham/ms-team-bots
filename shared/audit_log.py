@@ -2,6 +2,7 @@
 
 File-per-day rotation (UTC date). Retention managed externally.
 """
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -27,11 +28,15 @@ def _daily_filename(iso_timestamp: str) -> str:
     return f"{iso_timestamp[:10]}.jsonl"
 
 
-async def write_escalation_log(entry: EscalationLogEntry) -> None:
-    """Append one entry as a JSONL line to today's file (UTC date)."""
-    directory = _log_dir()
-    directory.mkdir(parents=True, exist_ok=True)
-    file_path = directory / _daily_filename(entry["timestamp"])
-    line = json.dumps(entry, ensure_ascii=False) + "\n"
+def _write_sync(file_path: Path, line: str) -> None:
+    file_path.parent.mkdir(parents=True, exist_ok=True)
     with file_path.open("a", encoding="utf-8") as f:
         f.write(line)
+
+
+async def write_escalation_log(entry: EscalationLogEntry) -> None:
+    """Append one entry as a JSONL line to today's file (UTC date)."""
+    file_path = _log_dir() / _daily_filename(entry["timestamp"])
+    line = json.dumps(entry, ensure_ascii=False) + "\n"
+    loop = asyncio.get_event_loop()
+    await loop.run_in_executor(None, _write_sync, file_path, line)

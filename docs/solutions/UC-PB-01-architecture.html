@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UC-PB-01 · PolicyBot MS Teams Chatbot — Solution Architecture</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      min-width: 1100px;
+    }
+
+    /* HEADER */
+    .header {
+      background: #0f1f3d;
+      color: #fff;
+      padding: 28px 40px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 4px solid #0891b2;
+    }
+
+    .header-left h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #e2f8ff;
+    }
+
+    .header-left .subtitle {
+      margin-top: 5px;
+      font-size: 13px;
+      color: #7ecfea;
+    }
+
+    .header-right {
+      text-align: right;
+      font-size: 12px;
+      color: #7ecfea;
+      line-height: 1.7;
+    }
+
+    .header-right strong {
+      color: #0891b2;
+    }
+
+    /* MAIN DIAGRAM */
+    .diagram {
+      padding: 24px 32px 32px;
+    }
+
+    /* LANE */
+    .lane {
+      display: flex;
+      align-items: stretch;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .lane-label {
+      width: 148px;
+      min-width: 148px;
+      background: #0891b2;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 10px;
+      text-align: center;
+    }
+
+    .lane-label .lane-num {
+      font-size: 10px;
+      opacity: 0.75;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .lane-label .lane-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .lane-content {
+      flex: 1;
+      background: #fff;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    /* BLOCK */
+    .block {
+      border-radius: 8px;
+      padding: 12px 14px;
+      width: 175px;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+    }
+
+    .block-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 7px;
+      line-height: 1.3;
+    }
+
+    .block-desc {
+      font-size: 11px;
+      text-align: center;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    /* BLOCK COLORS */
+    .b-gray {
+      background: #e8e8e8;
+    }
+
+    .b-blue {
+      background: #d4e7f5;
+    }
+
+    .b-lblue {
+      background: #e8f4fc;
+    }
+
+    .b-purple {
+      background: #d8d3e8;
+    }
+
+    .b-mint {
+      background: #c8e6d2;
+    }
+
+    .b-orange {
+      background: #f4d4a8;
+    }
+
+    .b-green {
+      background: #d8ecd8;
+    }
+
+    .b-yellow {
+      background: #f4e8b8;
+    }
+
+    .b-pink {
+      background: #fdd8d8;
+    }
+
+    /* LANE BG */
+    .lane-1 .lane-content {
+      background: #fafafa;
+    }
+
+    .lane-2 .lane-content {
+      background: #f3fafd;
+    }
+
+    .lane-3 .lane-content {
+      background: #f8f6fd;
+    }
+
+    .lane-4 .lane-content {
+      background: #fff8f2;
+    }
+
+    .lane-5 .lane-content {
+      background: #f3faf5;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      border-radius: 3px;
+      padding: 1px 5px;
+      margin-bottom: 5px;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-gd {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .badge-tbd {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .badge-demo {
+      background: #6366f1;
+      color: #fff;
+    }
+
+    .badge-p2 {
+      background: #64748b;
+      color: #fff;
+    }
+
+    /* ARROWS between lanes */
+    .arrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      margin: -4px 0;
+    }
+
+    .arrow-row svg {
+      display: block;
+    }
+
+    /* FLOW SECTION */
+    .flow-section {
+      margin: 8px 32px 0;
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 22px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .flow-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0891b2;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      align-items: center;
+    }
+
+    .flow-step {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .flow-arrow {
+      font-size: 16px;
+      color: #0891b2;
+      padding: 0 6px;
+      font-weight: 700;
+    }
+
+    /* FOOTER */
+    .footer {
+      margin: 20px 32px 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .footer-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .footer-box h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0891b2;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .legend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .assumption-list {
+      list-style: none;
+    }
+
+    .assumption-list li {
+      font-size: 11.5px;
+      padding: 4px 0;
+      border-bottom: 1px solid #f1f5f9;
+      line-height: 1.5;
+      color: #374151;
+    }
+
+    .assumption-list li:last-child {
+      border-bottom: none;
+    }
+
+    .assumption-list li strong {
+      color: #0f1f3d;
+    }
+
+    /* DECISIONS */
+    .decision-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .decision-table th {
+      background: #f0f9ff;
+      font-weight: 700;
+      padding: 6px 10px;
+      text-align: left;
+      border-bottom: 2px solid #bae6fd;
+      color: #0f1f3d;
+    }
+
+    .decision-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .ai-tag {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .hum-tag {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    /* RISKS */
+    .risk-list {
+      list-style: none;
+    }
+
+    .risk-list li {
+      font-size: 11.5px;
+      padding: 5px 0 5px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      position: relative;
+      line-height: 1.5;
+      color: #374151;
+    }
+
+    .risk-list li::before {
+      content: '⚠';
+      position: absolute;
+      left: 0;
+      color: #f59e0b;
+      font-size: 11px;
+    }
+
+    .risk-list li:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>UC-PB-01 · PolicyBot — MS Teams HR Policy Chatbot</h1>
+      <div class="subtitle">AIQuinta Solution Architecture · 5-Layer View · 2026-06-23</div>
+    </div>
+    <div class="header-right">
+      <div>Use Case <strong>UC-PB-01</strong> · Module: <strong>HR Self-Service</strong></div>
+      <div>Kênh: Microsoft Teams · Ingest: SharePoint MCP</div>
+      <div>Mục tiêu: Giảm 60%+ workload HR Q&amp;A · Phản hồi &lt; 5s</div>
+    </div>
+  </div>
+
+  <!-- DIAGRAM -->
+  <div class="diagram">
+
+    <!-- LANE 1: NGUỒN DỮ LIỆU -->
+    <div class="lane lane-1">
+      <div class="lane-label">
+        <div class="lane-num">Tầng 1</div>
+        <div class="lane-name">Nguồn dữ liệu</div>
+      </div>
+      <div class="lane-content">
+
+        <div class="block b-gray">
+          <div class="block-title">SharePoint Site</div>
+          <div class="block-desc">Tài liệu policy nội bộ<br />Word / PDF<br />HR upload, quản lý trên
+            SharePoint<br /><span class="badge badge-gd">GĐ</span> URL site cố định</div>
+        </div>
+
+        <div class="block b-gray">
+          <div class="block-title">Nhân viên</div>
+          <div class="block-desc">Câu hỏi về chính sách nội bộ<br />Nghỉ phép · Lương · Quy trình<br />Gửi qua MS Teams
+            chat<br />@PolicyBot</div>
+        </div>
+
+        <div class="block b-blue">
+          <div class="block-title">HR Team</div>
+          <div class="block-desc">Upload tài liệu policy lên SharePoint<br />Nhận escalation email<br />Xử lý câu hỏi
+            vượt phạm vi bot</div>
+        </div>
+
+        <!-- <div class="block b-gray">
+          <div class="block-title">Azure AD App</div>
+          <div class="block-desc">Xác thực bot + mail + SharePoint<br />MicrosoftAppId / Secret<br />Mail.Send ·
+            Sites.Read.All<br /><span class="badge badge-gd">GĐ</span> IT đã cấp quyền</div>
+        </div> -->
+
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow-row">
+      <svg width="80" height="20">
+        <path d="M40 0 L40 14 L34 8 M40 14 L46 8" stroke="#0891b2" stroke-width="2" fill="none" />
+      </svg>
+    </div>
+
+    <!-- LANE 2: TÍCH HỢP -->
+    <div class="lane lane-2">
+      <div class="lane-label">
+        <div class="lane-num">Tầng 2</div>
+        <div class="lane-name">Tích hợp</div>
+      </div>
+      <div class="lane-content">
+
+        <div class="block b-lblue">
+          <div class="block-title">SharePoint MCP Server</div>
+          <div class="block-desc">Graph API — search sites, read list &amp; list item</div>
+        </div>
+
+        <div class="block b-lblue">
+          <div class="block-title">Azure Bot Service</div>
+          <div class="block-desc">Gateway Teams ↔ Bot<br />JWT auth · routing message<br />Cổng 3978 · webhook
+            endpoint<br /><span class="badge badge-p2">Phase 2</span> deploy</div>
+        </div>
+
+        <!-- <div class="block b-lblue">
+          <div class="block-title">Microsoft Graph API</div>
+          <div class="block-desc">Gửi email escalation (Outlook)<br />Mail.Send Application permission<br />Client
+            credentials flow<br />Fallback: SMTP Gmail port 587</div>
+        </div> -->
+
+        <!-- <div class="block b-lblue">
+          <div class="block-title">OpenDataLoader</div>
+          <div class="block-desc">Parse PDF / DOCX từ SharePoint<br />Chunk tự động theo paragraph<br />Output plain
+            text → embedding</div>
+        </div> -->
+
+        <div class="block b-lblue">
+          <div class="block-title">MCP Server (Email)</div>
+          <div class="block-desc">Graph API - Read, search &amp; send Outlook email</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow-row">
+      <svg width="80" height="20">
+        <path d="M40 0 L40 14 L34 8 M40 14 L46 8" stroke="#0891b2" stroke-width="2" fill="none" />
+      </svg>
+    </div>
+
+    <!-- LANE 3: LÕI AIQ -->
+    <div class="lane lane-3">
+      <div class="lane-label">
+        <div class="lane-num">Tầng 3</div>
+        <div class="lane-name">Lõi AIQ</div>
+      </div>
+      <div class="lane-content">
+
+        <div class="block b-purple" style="width:380px">
+          <div class="block-title">AIQ Agent <span style="font-weight:400;font-size:10.5px;color:#7a6aaa">— managed by
+              AIQ Platform</span></div>
+          <div class="block-desc" style="text-align:left;padding-left:4px">
+            Configure qua <strong>Agent Builder (interview)</strong><br /><br />
+            ▸ RAG + knowledge base (platform backend)<br />
+            ▸ PDPA rules — set via builder interview<br />
+            ▸ Escalation decision — set via builder interview<br />
+            ▸ Gọi SharePoint MCP tool khi cần đọc tài liệu policy<br />
+            ▸ Gọi Email MCP tool khi nhân viên xác nhận escalate<br /><br />
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow-row">
+      <svg width="80" height="20">
+        <path d="M40 0 L40 14 L34 8 M40 14 L46 8" stroke="#0891b2" stroke-width="2" fill="none" />
+      </svg>
+    </div>
+
+    <!-- LANE 4: KÊNH -->
+    <div class="lane lane-4">
+      <div class="lane-label">
+        <div class="lane-num">Tầng 4</div>
+        <div class="lane-name">Kênh</div>
+      </div>
+      <div class="lane-content">
+
+        <div class="block b-mint">
+          <div class="block-title">Microsoft Teams</div>
+          <div class="block-desc">Kênh chat chính<br />Bot Framework ActivityHandler<br />Strip @mention · serialize
+            turns<br />Nhân viên không cần cài thêm gì</div>
+        </div>
+
+        <div class="block b-orange">
+          <div class="block-title">Email HR (Escalation)</div>
+          <div class="block-desc">HTML email — full lịch sử chat<br />Thông tin ticket + câu hỏi gốc<br /></div>
+        </div>
+
+        <div class="block b-lblue">
+          <div class="block-title">AIQ Agent Demo Site</div>
+          <div class="block-desc">Web UI do AIQ Platform cung cấp<br />HR test UAT trực tiếp<br />Không cần Teams /
+            CLI<br /><span class="badge badge-demo">Demo</span> Phase 1</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow-row">
+      <svg width="80" height="20">
+        <path d="M40 0 L40 14 L34 8 M40 14 L46 8" stroke="#0891b2" stroke-width="2" fill="none" />
+      </svg>
+    </div>
+
+    <!-- LANE 5: NGƯỜI NHẬN -->
+    <div class="lane lane-5">
+      <div class="lane-label">
+        <div class="lane-num">Tầng 5</div>
+        <div class="lane-name">Người nhận</div>
+      </div>
+      <div class="lane-content">
+
+        <div class="block b-green">
+          <div class="block-title">Nhân viên</div>
+          <div class="block-desc">Nhận câu trả lời trong Teams<br />Xác nhận escalation (Có/Không)<br /></div>
+        </div>
+
+        <div class="block b-green">
+          <div class="block-title">HR Team</div>
+          <div class="block-desc">Nhận email escalation HTML<br />Kèm full lịch sử hội thoại<br />Xử lý câu hỏi cá nhân
+            / ngoài scope<br /></div>
+        </div>
+
+        <!-- <div class="block b-yellow">
+          <div class="block-title">IT Admin</div>
+          <div class="block-desc">Azure AD App registration<br />Grant admin consent<br />Mail.Send ·
+            Sites.Read.All<br />Deploy Azure Bot + App Service</div>
+        </div> -->
+
+      </div>
+    </div>
+
+  </div><!-- end diagram -->
+
+  <!-- MAIN FLOW -->
+  <div class="flow-section">
+    <h3>Luồng dữ liệu chính</h3>
+    <div class="flow-steps">
+      <div class="flow-step">Nhân viên gửi message Teams</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Azure Bot Service nhận turn</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Proxy bot forward message → AIQ Agent (REST)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">AIQ Agent gọi SharePoint MCP — đọc tài liệu policy</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">AIQ Agent xử lý + tạo câu trả lời (PDPA / RAG / memory — platform backend)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">AIQ Agent reply → Proxy bot relay → Teams</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">[Escalate] Agent hỏi xác nhận Có/Không (multi-turn trong AIQ)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Agent gọi MCP Mail Connector → Email HR</div>
+    </div>
+  </div>
+
+  <!-- FOOTER GRID -->
+  <div class="footer">
+
+    <!-- COLOR LEGEND -->
+    <div class="footer-box">
+      <h4>Chú giải màu</h4>
+      <div class="legend-grid">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#e8e8e8"></div>Nguồn dữ liệu / 3rd-party
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#d4e7f5"></div>Actor / Auth provider
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#e8f4fc"></div>Tích hợp / Connector / MCP
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#d8d3e8"></div>AI Agent / Gate / Memory
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#c8e6d2"></div>Engine / Pipeline / Store
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#f4d4a8"></div>Notification / Escalation
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#d8ecd8"></div>Người dùng nội bộ
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#f4e8b8"></div>Admin / IT
+        </div>
+        <div class="legend-item"><span class="badge badge-gd">GĐ</span>Giả định — cần confirm</div>
+        <div class="legend-item"><span class="badge badge-demo">Demo</span>Phase 1 demo only</div>
+        <div class="legend-item"><span class="badge badge-p2">Phase 2</span>Production sau demo</div>
+      </div>
+    </div>
+
+    <!-- ASSUMPTIONS -->
+    <div class="footer-box">
+      <h4>Giả định [GĐ] cần xác nhận</h4>
+      <ul class="assumption-list">
+        <li><strong>GĐ-1:</strong> SharePoint MCP connector có sẵn trên AIQ Platform (auth: OAuth2, URL:
+          graph.microsoft.com/v1.0) nhưng <strong>chưa load được vì chưa authenticate</strong> — cần approved bởi admin
+          trước khi Agent gọi được</li>
+        <li><strong>GĐ-2:</strong> MCP Email connector có sẵn trên AIQ Platform nhưng <strong>chưa load được
+          </strong> — cần approved bởi admin trước khi Agent gọi được
+        </li>
+        <li><strong>GĐ-3:</strong> SharePoint site URL cố định:
+          <strong>newoceanis.sharepoint.com/sites/NewOceanISDocuments</strong>, drive: <strong>HR</strong>
+        </li>
+      </ul>
+    </div>
+
+    <!-- DECISION POINTS -->
+    <div class="footer-box" style="grid-column: 1 / -1;">
+      <h4>Decision Points — Agent vs Human</h4>
+      <table class="decision-table">
+        <thead>
+          <tr>
+            <th>Bước</th>
+            <th>Agent tự làm</th>
+            <th>Human cần review/approve</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PDPA Gate — lọc câu hỏi cá nhân</td>
+            <td><span class="ai-tag">✓ AIQ Agent</span> — rules set qua Builder interview, platform xử lý</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>RAG retrieval — tìm tài liệu policy</td>
+            <td><span class="ai-tag">✓ AIQ Agent</span> — gọi SharePoint MCP connector, platform backend xử lý</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Tạo câu trả lời</td>
+            <td><span class="ai-tag">✓ AIQ Agent quyết định</span> — cite nguồn, trả lời tiếng Việt tự nhiên</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Quyết định escalate</td>
+            <td><span class="ai-tag">✓ AIQ Agent</span> tự quyết — hỏi xác nhận nhân viên trực tiếp trong conversation
+              (multi-turn)</td>
+            <td><span class="hum-tag">Nhân viên xác nhận</span> Có/Không → Agent gọi MCP Mail Connector
+            </td>
+          </tr>
+          <tr>
+            <td>Gửi email escalation HR</td>
+            <td><span class="ai-tag">✓ Bot soạn + gửi tự động</span> sau khi nhân viên confirm</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Ingest tài liệu policy mới</td>
+            <td><span class="ai-tag">✓ SharePoint MCP</span> tự detect &amp; ingest</td>
+            <td><span class="hum-tag">HR upload</span> lên SharePoint — trigger ingest pipeline</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</body>
+
+</html>

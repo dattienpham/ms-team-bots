@@ -2,7 +2,7 @@
 import pytest
 from pathlib import Path
 import shutil
-from policybot.vector_index import VectorIndex
+from shared.vector_index import VectorIndex
 
 
 @pytest.fixture

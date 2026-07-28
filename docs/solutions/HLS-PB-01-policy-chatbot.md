@@ -1,383 +1,160 @@
-# High-Level Solution — PolicyBot (UC-PB-01)
+# Giải pháp PolicyBot — Tra cứu chính sách nội bộ
 
-> **Cơ sở:** Use Case Spec UC-PB-01 v0.3 (2026-05-11)
-> **Mục tiêu:** Giảm ~60-70% HR workload Q&A nội bộ bằng chatbot tích hợp MS Teams + LLM-driven triage
+> **Phiên bản:** 2.0 — 2026-05-14
+> **Người phụ trách:** Bộ phận IT / AIQ Team
+> **Đối tượng đọc:** Ban lãnh đạo, HR, IT, các bên liên quan
 
 ---
 
-## 1. Bức tranh tổng thể (One-pager)
+## 1. Vấn đề đang gặp phải
 
-Nhân viên NOIS hỏi PolicyBot ngay trong MS Teams bằng tiếng Việt tự nhiên.  
-**Mỗi lượt**, bot gọi Claude Sonnet 4.6 **đúng 1 lần** với toàn bộ conversation history.  
-LLM tự quyết định phản hồi thông qua **1 trong 4 tag**:
+Mỗi ngày bộ phận HR nhận hàng chục câu hỏi lặp đi lặp lại từ nhân viên qua Teams, email, hoặc hỏi trực tiếp:
 
-| Tag | Ý nghĩa | Tỷ lệ kỳ vọng |
+- *"Tôi còn bao nhiêu ngày phép?"*
+- *"Công ty hỗ trợ thi chứng chỉ không?"*
+- *"Chi phí công tác được thanh toán những khoản nào?"*
+- *"Chính sách thưởng cuối năm tính như thế nào?"*
+
+Những câu hỏi này có câu trả lời rõ ràng trong tài liệu nội bộ, nhưng HR vẫn phải trả lời thủ công — mất thời gian, dễ sót, thiếu nhất quán.
+
+---
+
+## 2. Giải pháp
+
+**PolicyBot** là chatbot AI tích hợp thẳng vào **Microsoft Teams**, tự động trả lời các câu hỏi về chính sách và quy định nội bộ 24/7, chỉ chuyển sang HR khi thực sự cần.
+
+Nhân viên nhắn tin tự nhiên bằng tiếng Việt — bot hiểu, tìm trong tài liệu nội bộ, và trả lời ngay.
+
+---
+
+## 3. Phạm vi hỗ trợ
+
+PolicyBot trả lời các câu hỏi về:
+
+- Nghỉ phép, nghỉ thai sản, nghỉ bệnh
+- Chính sách thi chứng chỉ, thưởng, phụ cấp
+- Quy trình công tác, thanh toán chi phí
+- Bảo hiểm xã hội, bảo hiểm y tế
+- Nội quy, quy chế lương thưởng công ty
+
+---
+
+## 4. Cách hoạt động
+
+Khi nhân viên nhắn tin, PolicyBot xử lý theo 4 bước:
+
+**Bước 1 — Hiểu câu hỏi**
+Bot đọc toàn bộ lịch sử hội thoại để hiểu ngữ cảnh, không chỉ câu vừa gửi.
+
+**Bước 2 — Tìm thông tin**
+Tự động tìm kiếm trong kho tài liệu policy nội bộ đã được tải lên (file PDF). Chỉ trả lời dựa trên tài liệu thực — không bịa thông tin.
+
+**Bước 3 — Quyết định cách phản hồi**
+AI quyết định một trong 4 hướng:
+
+| Tình huống | Bot làm gì |
+|---|---|
+| Có câu trả lời rõ trong tài liệu | Trả lời ngay, kèm nguồn tài liệu |
+| Câu hỏi chưa rõ ý | Hỏi lại để hiểu đúng hơn |
+| Cần xác nhận trước khi trả lời chi tiết | Tóm tắt lại ý và hỏi "Tôi hiểu đúng chưa?" |
+| Ngoài phạm vi tài liệu | Đề xuất chuyển yêu cầu sang HR |
+
+**Bước 4 — Chuyển sang HR khi cần**
+Nếu bot không đủ thông tin để trả lời, nó hỏi nhân viên: *"Bạn có muốn gửi yêu cầu hỗ trợ trực tiếp không?"* Nếu đồng ý, hệ thống tự động gửi email đến HR kèm toàn bộ nội dung hội thoại.
+
+---
+
+## 5. Những gì bot KHÔNG làm
+
+Để bảo vệ thông tin cá nhân, bot **không** cung cấp:
+
+- Số lương cụ thể của từng cá nhân
+- Số ngày phép còn lại của từng người
+- Bất kỳ dữ liệu riêng tư nào từ hệ thống HR
+
+Những câu hỏi này sẽ được chuyển trực tiếp sang HR.
+
+---
+
+## 6. Trải nghiệm người dùng
+
+Nhân viên sử dụng như nhắn tin bình thường trong Teams:
+
+```
+Nhân viên:  "Công ty hỗ trợ thi chứng chỉ AWS không?"
+
+PolicyBot:  Có! Theo chính sách chứng chỉ [Tài liệu 1], công ty hỗ trợ:
+            • 100% phí thi lần đầu cho các chứng chỉ trong danh mục được duyệt
+            • Thưởng thêm khi đạt chứng chỉ cấp cao
+            Bạn muốn biết thêm về danh mục chứng chỉ được hỗ trợ không?
+```
+
+---
+
+## 7. Hạ tầng và bảo mật
+
+- **Nền tảng:** Microsoft Teams — nhân viên không cần cài thêm gì
+- **Dữ liệu:** Lịch sử hội thoại lưu tạm 24 giờ, tự xóa sau đó
+- **Tài liệu policy:** Lưu nội bộ, không gửi ra ngoài
+- **AI:** Mô hình Claude (Anthropic) qua proxy bảo mật của công ty
+- **Email escalation:** Gửi đến HR khi nhân viên xác nhận cần hỗ trợ
+
+---
+
+## 8. Lộ trình triển khai
+
+### Giai đoạn 1 — Hiện tại
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Tính năng tra cứu policy + trả lời | Hoàn thành |
+| Tự động gửi email HR khi escalate | Hoàn thành |
+| Tải tài liệu policy vào hệ thống | Hoàn thành |
+| Tích hợp MS Teams | Chờ Azure Bot registration |
+
+**Việc cần làm trước go-live:**
+- HR xác nhận danh sách và phiên bản tài liệu policy cuối cùng
+- IT cấp Azure subscription để đăng ký bot trên Teams
+- HR chạy bộ 20 câu hỏi mẫu, đánh giá chất lượng trả lời (mục tiêu ≥ 4/5)
+- Xác nhận địa chỉ email HR nhận ticket escalation
+
+### Giai đoạn 2 — Sau go-live (3–6 tháng)
+
+- Kết nối trực tiếp hệ thống HRM thay vì email
+- Lưu lịch sử hội thoại lâu dài hơn 24 giờ
+- Dashboard theo dõi tỉ lệ tự trả lời, escalation, thời gian phản hồi
+- Phản hồi 👍/👎 để cải thiện chất lượng
+
+---
+
+## 9. Rủi ro và cách xử lý
+
+| Rủi ro | Khả năng | Cách xử lý |
 |---|---|---|
-| `[ANSWER]` | Trả lời thẳng | ≥ 60% |
-| `[CLARIFY]` | Hỏi lại để làm rõ | ~25% |
-| `[CONFIRM]` | Chốt intent trước khi trả chi tiết | ~5% |
-| `[ESCALATE]` | Vượt phạm vi → tạo ticket HR | < 20% |
-
-Bot không chứa logic triage — toàn bộ "intelligence" nằm trong **system prompt + LLM**. Backend chỉ parse tag và route.
+| Bot trả lời sai policy | Trung bình | HR kiểm tra trước go-live; bot luôn cite nguồn tài liệu |
+| Nhân viên hỏi thông tin cá nhân | Cao | Tự động chuyển sang HR, không trả lời |
+| Email gửi HR bị lỗi | Thấp | Thông báo rõ cho nhân viên, liên hệ HR trực tiếp |
+| Policy thay đổi, bot trả lời cũ | Trung bình | Quy trình cập nhật tài liệu định kỳ (IT + HR phối hợp) |
 
 ---
 
-## 2. System Architecture
+## 10. Chỉ số thành công (sau 3 tháng go-live)
 
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│                       NOIS Azure AD Tenant                           │
-│                                                                      │
-│  ┌─────────────┐     Activity      ┌───────────────────────────┐     │
-│  │  MS Teams   │ ──────────────→  │   Azure Bot Service       │     │
-│  │  (User UI)  │ ←──────────────  │  (Routing / Auth Channel) │     │
-│  └─────────────┘     Reply        └────────────┬──────────────┘     │
-│                                                │ POST /api/messages  │
-│                                    ┌───────────▼───────────────┐     │
-│                                    │    PolicyBot Backend       │     │
-│                                    │    (Node.js + restify)     │     │
-│                                    │                           │     │
-│                                    │  ┌─────────────────────┐  │     │
-│                                    │  │  bot.ts             │  │     │
-│                                    │  │  ├─ Pre-LLM gate    │  │     │
-│                                    │  │  │  (BR-13 regex)   │  │     │
-│                                    │  │  ├─ buildLlmHistory │  │     │
-│                                    │  │  ├─ parseLlmReply() │  │     │
-│                                    │  │  └─ Router (4 tag)  │  │     │
-│                                    │  ├─────────────────────┤  │     │
-│                                    │  │  aiqClient.ts       │  │     │
-│                                    │  │  (Anthropic SDK)    │  │     │
-│                                    │  ├─────────────────────┤  │     │
-│                                    │  │  conversationLog.ts │  │     │
-│                                    │  │  (in-memory Map)    │  │     │
-│                                    │  ├─────────────────────┤  │     │
-│                                    │  │  ticketService.ts   │  │     │
-│                                    │  │  (nodemailer/HRM)   │  │     │
-│                                    │  ├─────────────────────┤  │     │
-│                                    │  │  auditLog.ts        │  │     │
-│                                    │  │  (JSONL writer)     │  │     │
-│                                    │  └─────────────────────┘  │     │
-│                                    └──────────┬────────────────┘     │
-└──────────────────────────────────────────────┼──────────────────────┘
-                                               │
-                    ┌──────────────────────────┼──────────────────┐
-                    │                          │                  │
-          ┌─────────▼──────────┐   ┌──────────▼──────┐  ┌────────▼──────┐
-          │  Anthropic Proxy   │   │  SMTP / Gmail   │  │  HRM API      │
-          │  Claude Sonnet 4.6 │   │  (Phase 1)      │  │  (Phase 2)    │
-          │  (via custom URL)  │   │  hr@nois.vn     │  │  hrm.nois.vn  │
-          └────────────────────┘   └─────────────────┘  └───────────────┘
-```
+| Chỉ số | Mục tiêu |
+|---|---|
+| Tỉ lệ câu hỏi được bot tự trả lời | ≥ 60% |
+| Thời gian phản hồi trung bình | < 10 giây |
+| Giảm workload Q&A của HR | ≥ 60% |
+| Mức độ hài lòng nhân viên | ≥ 4/5 |
+| Tỉ lệ phải chuyển sang HR | < 20% |
+| Uptime trong giờ làm việc | > 99% |
 
 ---
 
-## 3. Core Processing Flow (Per Turn)
-
-```
-User gửi tin nhắn
-        │
-        ▼
-[1] withConversationLock()   ← Serialize per-conversation (tránh race condition)
-        │
-        ▼
-[2] Pre-LLM Gate (BR-13)
-    isPersonalDataQuestion(text)?
-        ├─ YES → set pendingEscalation, hiển thị "Dữ liệu cá nhân, cần HR"  ──→ END
-        └─ NO  ──────────────────────────────────────────────────────────────────┐
-                                                                                 │
-        ▼ (bước 3 chỉ khi là lệnh đặc biệt)                                     │
-[3] Command Router                                                               │
-    /reset  → xoá log + pending, reply confirm                          ──→ END  │
-    /ticket → gửi ticket thủ công (dùng pending hoặc last entry)        ──→ END  │
-    /direct → inject hint vào user message                              ──→ [4]  │
-    (plain) ─────────────────────────────────────────────────────────────────────┘
-        │
-        ▼
-[4] buildLlmHistory()
-    → Lấy conversation log → build messages[] (user/assistant alternating)
-    → Load system prompt từ file (cached)
-        │
-        ▼
-[5] aiqClient.messages.create()   ← 1 LLM call / turn, timeout 30s
-    input: { system, messages, model, max_tokens }
-    output: raw text có tag ở đầu
-        │
-        ├─ ERROR → graceful error message, log error                   ──→ END
-        │
-        ▼
-[6] parseLlmReply(raw)
-    → regex match ^[(ANSWER|CLARIFY|CONFIRM|ESCALATE)]
-    → { action, body }
-    → fallback: ANSWER nếu không có tag
-        │
-        ▼
-[7] Tag Router
-    ├─ ANSWER  → hiển thị body                                         ──→ END
-    ├─ CLARIFY → hiển thị câu clarify (LLM tự handle turn sau qua history)   ──→ END
-    ├─ CONFIRM → hiển thị summary intent + "Có/Không?"                  ──→ END
-    └─ ESCALATE→ set pendingEscalation (TTL 5p) + append Có/Không prompt ──→ END
-        │
-        ▼ (nếu là turn xử lý Có/Không trong pendingEscalation)
-[8] Escalation Handler
-    "Có" → ticketService.sendEmail() / hrmApi.createTicket()
-         → auditLog.write(JSONL)
-         → reply "Đã gửi yêu cầu cho HR"
-    "Không" → xoá pendingEscalation, reply "Đã huỷ"
-    khác   → drop pending, treat as new message
-```
-
----
-
-## 4. Component Breakdown
-
-### 4.1 `bot.ts` — Orchestrator
-
-**Vai trò:** Entry point nhận activity từ Azure Bot Service, điều phối toàn bộ flow.
-
-**Responsibilities:**
-- `onMessage`: nhận activity → call pipeline [1] → [8]
-- `onMembersAdded`: gửi welcome message + PDPA notice
-- `withConversationLock()`: mutex per conversationId, tránh race condition (FR-20)
-- Typing indicator (FR-17)
-- `continueConversation()` pattern cho async reply (FR-6)
-
----
-
-### 4.2 `aiqClient.ts` — LLM Gateway
-
-**Vai trò:** Wrapper quanh Anthropic SDK, quản lý credentials và timeout.
-
-**Responsibilities:**
-- Khởi tạo `Anthropic({ baseURL, apiKey })` từ env
-- `callLlm(system, messages)` → `messages.create()` với timeout `AIQ_TIMEOUT_MS`
-- Throw typed errors để bot.ts catch
-
-**Env:** `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `LLM_MAX_TOKENS`
-
----
-
-### 4.3 `conversationLog.ts` — Conversation State
-
-**Vai trò:** Lưu history chat in-memory, build messages[] cho LLM.
-
-**Responsibilities:**
-- `Map<conversationId, ChatEntry[]>` — TTL 24h, max 100 entry (auto-prune oldest)
-- `addEntry(id, role, content)` — roles: `user` / `bot`
-- `buildLlmHistory(id)` → `{ role: 'user'|'assistant', content: string }[]`
-- Sweep job mỗi giờ xoá conversation hết TTL (V-8)
-- `reset(id)` — xoá log
-
-> **Note:** Raw LLM response (gồm tag) được lưu vào log để LLM thấy lịch sử của chính mình ở turn sau — critical cho stateless multi-turn flow.
-
----
-
-### 4.4 `personalDataDetector.ts` — Pre-LLM Safety Gate
-
-**Vai trò:** Hard-coded regex check, chạy trước LLM, không phụ thuộc AI judgement (BR-13).
-
-**Logic:**
-```typescript
-// Match: keyword_cá_nhân + possessive HOẶC possessive + keyword
-const PERSONAL_KEYWORDS = /lương|thu nhập|phép|nghỉ phép|BHXH|BHYT|bảo hiểm|hợp đồng/i;
-const POSSESSIVE = /của tôi|cua toi|tôi|toi/i;
-// Bidirectional check
-```
-
-**Defense-in-depth:** Ngay cả khi user lách regex → system prompt hướng dẫn LLM tự `[ESCALATE]` cho câu dữ liệu cá nhân.
-
----
-
-### 4.5 `ticketService.ts` — Escalation Handler
-
-**Vai trò:** Tạo ticket HR khi escalate được xác nhận.
-
-**Phase 1 — Email SMTP:**
-```
-nodemailer → SMTP_HOST:SMTP_PORT (STARTTLS/SSL)
-Subject: "[PolicyBot Ticket] Yêu cầu hỗ trợ từ <name> — <timestamp>"
-Body HTML: tên user + câu hỏi gốc + bot reply + full conversation log (XSS-escaped)
-```
-
-**Phase 2 — HRM REST API:**
-```
-POST https://hrm.nois.vn/api/tickets
-Body: { requester, title, description, category, priority, conversationLog, metadata }
-Auth: Bearer HRM_API_KEY
-```
-
-**Validation:** `escapeHtml()` / `escapeForJson()` trước khi build payload (V-9, V-10).
-
----
-
-### 4.6 `auditLog.ts` — Audit Trail
-
-**Vai trò:** Ghi JSONL cho mọi escalation (BR-9).
-
-**Output:**
-```jsonl
-{"timestamp":"...","conversationId":"...","userName":"...","originalQuestion":"...","clarifiedIntent":"...","finalAnswer":"...","escalated":true,"ticketId":"..."}
-```
-
-**Storage:** `./logs/escalations/YYYY-MM-DD.jsonl` — rotate hàng ngày, retention 90 ngày.
-
----
-
-### 4.7 System Prompt (`prompts/policy-bot-system.md`)
-
-**Vai trò:** "Brain" của bot — chứa toàn bộ tài liệu policy NOIS + instructions cho LLM.
-
-**Phase 1 content:**
-- Tài liệu nhúng trực tiếp: Sổ tay nhân viên, Quy chế lương thưởng, Quy định nghỉ phép, BHYT-BHXH, Quy trình xin phép, Code of Conduct
-- Instruction: **luôn bắt đầu response bằng đúng 1 tag** + examples cho mỗi tag
-- Rule: không bịa thông tin ngoài tài liệu → escalate
-
-**Phase 2:** Thay bằng RAG (vector DB / file search) để giảm context window và dễ cập nhật.
-
----
-
-## 5. Data Flow Diagram
-
-```
-                    ┌─────────────────────────────────────────────────┐
-                    │              PolicyBot Backend                   │
-                    │                                                  │
-User message ──────►│ bot.ts                                           │
-                    │  │                                               │
-                    │  ├──► personalDataDetector ──► [bypass LLM]     │
-                    │  │                                               │
-                    │  ├──► conversationLog.buildLlmHistory()          │
-                    │  │         │                                     │
-                    │  │         ▼                                     │
-                    │  ├──► aiqClient.callLlm(system, messages[])      │
-                    │  │         │          ▲                          │
-                    │  │         │          │ prompts/policy-bot-system.md
-                    │  │         ▼          │ (cached, loaded 1 lần)   │
-                    │  │    LLM response                               │
-                    │  │    "[TAG] body..."                            │
-                    │  │         │                                     │
-                    │  ├──► parseLlmReply() → { action, body }         │
-                    │  │         │                                     │
-                    │  │    [ANSWER] ──────────────────────────────────┼──► Teams reply
-                    │  │    [CLARIFY] ─────────────────────────────────┼──► Teams reply
-                    │  │    [CONFIRM] ─────────────────────────────────┼──► Teams reply
-                    │  │    [ESCALATE] ───► pendingEscalation Map       │
-                    │  │                        │                      │
-                    │  │              user "Có" │                      │
-                    │  │                        ▼                      │
-                    │  └──► ticketService ──────────────────────────────┼──► SMTP / HRM
-                    │            │                                     │
-                    │            └──► auditLog (JSONL) ────────────────┼──► ./logs/
-                    │                                                  │
-                    └─────────────────────────────────────────────────┘
-```
-
----
-
-## 6. Tech Stack
-
-| Layer | Technology | Ghi chú |
-|---|---|---|
-| **Runtime** | Node.js (TypeScript) | Compiled + run với `tsx` / `ts-node` |
-| **Bot Framework** | `botbuilder` SDK + `restify` | Azure Bot Service channel |
-| **LLM** | Anthropic SDK → Claude Sonnet 4.6 | Via proxy `ANTHROPIC_BASE_URL` |
-| **Email** | `nodemailer` | Phase 1 — SMTP/Gmail App Password |
-| **HRM API** | REST JSON | Phase 2 — `hrm.nois.vn` |
-| **State** | In-memory `Map` | Phase 2 → Redis / Azure Table |
-| **Testing** | `vitest` | Unit tests cho helpers, ≥ 80% coverage |
-| **CLI tester** | `policybot.cli` (npm run cli) | Smoke test local, không cần Teams |
-| **Deployment** | Azure Bot Service (single tenant) | Manifest sideload vào Teams |
-| **Observability** | Console + JSONL | Phase 2: Azure Application Insights |
-
----
-
-## 7. Phased Delivery Roadmap
-
-### Phase 1 — MVP (Hiện tại)
-
-```
-✅ Core bot framework (bot.ts, restify, Azure Bot Service)
-✅ LLM-driven triage (4 tag: ANSWER / CLARIFY / CONFIRM / ESCALATE)
-✅ Pre-LLM personal data gate (BR-13)
-✅ Multi-turn conversation history (in-memory, stateless LLM)
-✅ Escalation → email SMTP (nodemailer)
-✅ Audit log JSONL
-✅ Commands: /reset, /ticket, /direct
-✅ Welcome message + PDPA notice
-✅ Error handling graceful (E-1 → E-12)
-✅ CLI tester
-```
-
-**Còn cần trước go-live:**
-- [ ] Load thực tế tài liệu policy (HR confirm danh sách + phiên bản cuối)
-- [ ] SMTP credentials production
-- [ ] PDPA legal review (log retention 90 ngày)
-- [ ] HR acceptance test (20 câu mẫu, đánh giá ≥ 4/5)
-
----
-
-### Phase 2 — Production Hardening
-
-```
-⬜ RAG (vector DB / file search) thay thế inline policy trong system prompt
-   → Dễ cập nhật tài liệu, giảm context window, hỗ trợ nhiều tài liệu hơn
-⬜ HRM REST API thay SMTP cho ticket
-⬜ Redis / Azure Table cho conversation state (tránh mất state khi restart)
-⬜ Azure Application Insights (metrics, traces, alerts)
-⬜ 👍/👎 feedback reaction → trigger escalation suggestion
-⬜ LLM confidence / extended thinking (nếu proxy support)
-⬜ Admin dashboard: ANSWER rate, escalation rate, response time p95
-```
-
----
-
-## 8. Key Design Decisions
-
-### D1: LLM-driven triage thay vì rule-based
-**Quyết định:** Toàn bộ logic phân loại (khi nào ANSWER/CLARIFY/CONFIRM/ESCALATE) nằm trong LLM qua system prompt, không hard-code keyword matching.  
-**Lý do:** Rule-based quá brittle với ngôn ngữ tự nhiên tiếng Việt. LLM linh hoạt hơn, maintain bằng cách sửa prompt thay vì code.  
-**Trade-off:** LLM có thể quên tag → graceful fallback về ANSWER.
-
-### D2: Stateless multi-turn qua full history
-**Quyết định:** Mỗi LLM call gửi toàn bộ conversation history (`messages[]`), không lưu state trên server ngoài in-memory log.  
-**Lý do:** LLM thấy context đầy đủ kể cả tag của chính mình ở turn trước → tự quyết hành động tiếp theo mà không cần state machine phức tạp.  
-**Trade-off:** Context window tăng theo số turn; giảm thiểu bằng max 100 entry/conversation.
-
-### D3: 1 LLM call / turn
-**Quyết định:** Không gọi LLM nhiều lần để check, validate, hoặc reformat.  
-**Lý do:** Giảm latency và cost. Tag-based output format đủ rõ ràng để parse deterministically.
-
-### D4: Pre-LLM hard-block cho personal data
-**Quyết định:** Câu hỏi dữ liệu cá nhân bị chặn bởi regex TRƯỚC khi gọi LLM.  
-**Lý do:** Safety net không phụ thuộc AI judgement — defense-in-depth, tránh trường hợp LLM bị jailbreak hoặc quên rule.
-
-### D5: Phase 1 dùng email SMTP, không dùng HRM API
-**Quyết định:** Escalation gửi email tới `HR_EMAIL`, không tích hợp HRM API.  
-**Lý do:** HRM API schema chưa được xác nhận. Email đơn giản, deploy nhanh, đủ cho Phase 1.
-
----
-
-## 9. Risk & Mitigation
-
-| Risk | Khả năng | Impact | Mitigation |
-|---|---|---|---|
-| LLM quên format tag | Thấp (system prompt rõ ràng) | Thấp | Default fallback về ANSWER |
-| LLM trả lời sai policy | Trung bình | Cao | HR acceptance test trước go-live; bot note nguồn tài liệu |
-| Personal data leak qua LLM | Thấp | Rất cao | Pre-LLM regex gate + system prompt rule |
-| SMTP down → ticket mất | Thấp | Trung bình | Error message rõ + retry thủ công qua /ticket |
-| Context window quá lớn | Trung bình (sau nhiều turn) | Trung bình | Max 100 entry/conv; Phase 2: RAG giảm system prompt |
-| Memory leak khi restart | Chắc chắn | Thấp (Phase 1) | Acceptable Phase 1; Phase 2: Redis |
-| PDPA compliance | Trung bình | Cao | Legal review trước go-live; welcome notice; /reset opt-out |
-| User lách regex (personal data) | Thấp | Trung bình | Defense-in-depth: LLM cũng được train tự ESCALATE |
-
----
-
-## 10. Success Metrics (Go-Live + 3 tháng)
-
-| Metric | Target | Đo bằng |
-|---|---|---|
-| `[ANSWER]` rate | ≥ 60% | Log analysis |
-| Response time p95 | < 10s (ANSWER), < 25s (overall) | Server logs |
-| HR Q&A workload | Giảm ≥ 60% | HR self-report monthly |
-| User satisfaction | ≥ 4/5 | Monthly survey |
-| Escalation rate | < 20% | JSONL audit log |
-| Uptime (T2-T6, 8-18h) | > 99% | Azure monitoring |
+## 11. Liên hệ
+
+| Vai trò | Người phụ trách |
+|---|---|
+| Phát triển kỹ thuật | IT / AIQ Team |
+| Xác nhận nội dung policy | HR |
+| Phê duyệt triển khai | Ban lãnh đạo |

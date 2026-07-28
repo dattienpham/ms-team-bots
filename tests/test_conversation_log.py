@@ -1,7 +1,7 @@
 """Tests for in-memory conversation log."""
 import pytest
 from freezegun import freeze_time
-from policybot.conversation_log import (
+from shared.conversation_log import (
     add_entry,
     get_log,
     clear_log,

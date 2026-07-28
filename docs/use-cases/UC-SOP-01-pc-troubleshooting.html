@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UC-SOP-01 — Hỗ trợ sửa máy tính</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #1a1a2e;
+      background: #f4f6fb;
+      padding: 32px 16px;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.08);
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .doc-header {
+      background: linear-gradient(135deg, #1a1a5e 0%, #16213e 60%, #0f3460 100%);
+      color: #fff;
+      padding: 36px 40px 28px;
+    }
+    .doc-header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      margin-bottom: 12px;
+    }
+    .doc-header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .doc-header .subtitle {
+      font-size: 14px;
+      opacity: .75;
+      margin-bottom: 20px;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meta-pill {
+      background: rgba(255,255,255,.12);
+      border-radius: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+    }
+    .meta-pill strong { opacity: .75; margin-right: 4px; }
+
+    /* ── Version table in header ── */
+    .version-table {
+      margin-top: 20px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .version-table th, .version-table td {
+      padding: 6px 10px;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+    .version-table th { background: rgba(255,255,255,.1); font-weight: 600; }
+
+    /* ── Body ── */
+    .doc-body { padding: 0 40px 48px; }
+
+    /* ── Section ── */
+    .section {
+      margin-top: 40px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f3460;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e8ecf4;
+      margin-bottom: 16px;
+    }
+    .section-title .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f3460;
+      color: #fff;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .subsection-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #16213e;
+      margin: 20px 0 10px;
+    }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    thead tr { background: #0f3460; color: #fff; }
+    thead th {
+      padding: 9px 12px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: #f7f9fc; }
+    tbody tr:hover { background: #eef2fb; }
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e4e8f0;
+      vertical-align: top;
+    }
+    tbody td:first-child { font-weight: 500; }
+
+    /* info table (key–value) */
+    .info-table tbody td:first-child {
+      width: 240px;
+      color: #4a5568;
+      font-weight: 600;
+    }
+
+    /* ── Tags / badges ── */
+    .tag {
+      display: inline-block;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .tag-must   { background: #fde8e8; color: #c0392b; }
+    .tag-should { background: #fef9e7; color: #9b7d0a; }
+    .tag-could  { background: #e8f4fd; color: #1a6fa3; }
+    .tag-auto   { background: #e8f8ed; color: #1e8a44; }
+    .tag-wait   { background: #fde8e8; color: #c0392b; font-style: italic; }
+    .tag-hw     { background: #f4e8fd; color: #7d3c98; }
+    .tag-sw     { background: #e8f4fd; color: #1a5276; }
+
+    /* ── Alert / pending boxes ── */
+    .note {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin: 12px 0;
+      color: #78350f;
+    }
+
+    /* ── Flow steps ── */
+    .flow-block {
+      background: #f7f9fc;
+      border: 1px solid #e4e8f0;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .flow-block h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f3460;
+      margin-bottom: 6px;
+    }
+    .flow-block p { font-size: 13px; color: #374151; }
+
+    /* ── Alt flows ── */
+    .alt-flow {
+      background: #f0f4ff;
+      border-left: 4px solid #4361ee;
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .alt-flow h4 { font-weight: 700; color: #1a1a5e; margin-bottom: 6px; }
+    .alt-flow ol { margin-left: 18px; }
+    .alt-flow li { margin-bottom: 4px; }
+
+    .exc-flow {
+      background: #fff5f5;
+      border-left: 4px solid #e53e3e;
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .exc-flow h4 { font-weight: 700; color: #7b1717; margin-bottom: 6px; }
+    .exc-flow ol { margin-left: 18px; }
+
+    /* ── Code block ── */
+    pre {
+      background: #1e2a3a;
+      color: #cdd5e0;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    /* ── Checklist ── */
+    .checklist {
+      list-style: none;
+      padding: 0;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed #e4e8f0;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: "☐";
+      font-size: 15px;
+      color: #9ca3af;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .check-group {
+      background: #f7f9fc;
+      border: 1px solid #e4e8f0;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .check-group h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f3460;
+      margin-bottom: 10px;
+    }
+
+    /* ── Scenario ── */
+    .scenario {
+      background: #f7fafa;
+      border: 1px solid #b2dfdb;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .scenario h4 { font-size: 14px; font-weight: 700; color: #00695c; margin-bottom: 10px; }
+    .scenario p, .scenario li { font-size: 13px; color: #374151; }
+    .scenario ul, .scenario ol { margin-left: 18px; margin-top: 4px; }
+    .scenario li { margin-bottom: 4px; }
+
+    /* ── KPI cards ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: linear-gradient(135deg, #0f3460, #16213e);
+      color: #fff;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-card .label { font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: .06em; }
+    .kpi-card .value { font-size: 22px; font-weight: 700; margin: 4px 0; }
+    .kpi-card .desc  { font-size: 11px; opacity: .75; }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid #e4e8f0; margin: 32px 0; }
+
+    /* ── Print ── */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; border-radius: 0; }
+      .doc-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════════ -->
+  <div class="doc-header">
+    <div class="badge">Use Case Specification</div>
+    <h1>SOP Reading — Hỗ trợ sửa máy tính</h1>
+    <div class="subtitle">Hướng dẫn nhân viên tự sửa lỗi máy tính dựa trên SOP nội bộ (có tham khảo Internet)</div>
+    <div class="meta-pills">
+      <span class="meta-pill"><strong>ID:</strong> UC-SOP-01</span>
+      <span class="meta-pill"><strong>Phiên bản:</strong> 0.1</span>
+      <span class="meta-pill"><strong>Ngày:</strong> 2026-04-28</span>
+      <span class="meta-pill"><strong>Đội:</strong> Team intern NOIS</span>
+    </div>
+
+    <table class="version-table">
+      <thead>
+        <tr><th>Version</th><th>Date</th><th>Author</th><th>Changes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.1</td><td>2026-04-28</td><td>[Tên người soạn]</td><td>Initial draft</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       BODY
+  ═══════════════════════════════════════════════════════════════ -->
+  <div class="doc-body">
+
+    <!-- 1. Thông tin chung -->
+    <div class="section">
+      <div class="section-title"><span class="num">1</span> Thông tin chung</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td>Use Case ID</td><td>UC-SOP-01</td></tr>
+          <tr><td>Tên Use Case</td><td>Hướng dẫn nhân viên tự sửa lỗi máy tính dựa trên SOP nội bộ (có tham khảo Internet)</td></tr>
+          <tr><td>Phiên bản / Ngày</td><td>0.1 / 2026-04-28</td></tr>
+          <tr><td>Mục đích</td><td>Cung cấp AI agent cho phép nhân viên tự khắc phục các lỗi máy tính phổ biến (phần mềm, cấu hình, kết nối) thay vì phải chờ HR/IT can thiệp. Khi lỗi vượt khả năng tự sửa, agent định tuyến chính xác đến NCC (phần cứng) hoặc IT helpdesk (phần mềm phức tạp).</td></tr>
+          <tr><td>Phạm vi</td><td>AI agent (nền tảng <span class="tag tag-wait">[CHỜ XÁC NHẬN: Teams như PolicyBot, hay web/AIQ portal]</span>) + tài liệu SOP nội bộ NOIS đã được index. Có thể tham khảo nguồn Internet khi SOP không cover.</td></tr>
+          <tr><td>Tóm tắt</td><td>Nhân viên mô tả lỗi → agent hỏi clarifying questions → tra SOP nội bộ → nếu có hướng dẫn → trình bày từng bước → user thực hiện. Lỗi phần cứng → khuyến nghị liên hệ HR để gọi NCC. Lỗi phần mềm phức tạp → escalate IT helpdesk.</td></tr>
+          <tr><td>Mô tả vấn đề</td><td>Hiện tại nhân viên gặp lỗi máy tính thường (1) tự search Google không có hướng dẫn chính thống, (2) hỏi đồng nghiệp, hoặc (3) ping HR. HR không rành kỹ thuật — phải đi tìm tài liệu hoặc hỏi NCC/IT — chậm và làm mất thời gian cả 2 bên. <span class="tag tag-wait">[CHỜ HR XÁC NHẬN: tần suất sự cố máy tính/tháng, % nhân viên ping HR thay vì IT trực tiếp]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 2. Stakeholders -->
+    <div class="section">
+      <div class="section-title"><span class="num">2</span> Stakeholders &amp; Actor</div>
+
+      <div class="subsection-title">2.1 Stakeholders</div>
+      <table>
+        <thead><tr><th>Vai trò</th><th>Trách nhiệm</th></tr></thead>
+        <tbody>
+          <tr><td>Primary Actor</td><td>Nhân viên NOIS gặp lỗi máy tính — người tự sử dụng AI agent</td></tr>
+          <tr><td>Secondary Actor(s)</td><td>HR (nhận khuyến nghị thay phần cứng → liên hệ NCC), IT helpdesk (nhận escalation lỗi phần mềm phức tạp)</td></tr>
+          <tr><td>Người phê duyệt</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN: HR Manager? IT Manager?]</span></td></tr>
+          <tr><td>Đội ngũ phát triển</td><td>Team intern NOIS</td></tr>
+          <tr><td>Quản trị hệ thống</td><td>IT team — quản lý nội dung SOP, agent, Internet search policy</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">2.2 Hệ thống / Công cụ tương tác</div>
+      <table>
+        <thead><tr><th>Công cụ / Hệ thống</th><th>Mục đích</th><th>Input / Output</th></tr></thead>
+        <tbody>
+          <tr><td>AI Agent platform</td><td>Giao diện chat cho nhân viên</td><td>Input: mô tả lỗi. Output: hướng dẫn từng bước</td></tr>
+          <tr><td>SOP repository</td><td>Kho tài liệu SOP nội bộ — nguồn thông tin chính của agent</td><td>Input: mô tả lỗi. Output: đoạn SOP liên quan</td></tr>
+          <tr><td>Internet search</td><td>Bổ sung khi SOP không cover (chỉ cho lỗi phần mềm)</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN: dùng tool gì — Bing, Google, Tavily...]</span></td></tr>
+          <tr><td>HR ticket / NCC</td><td>Khi cần thay phần cứng</td><td>Output: liên hệ NCC qua HR</td></tr>
+          <tr><td>IT helpdesk</td><td>Khi lỗi vượt khả năng tự sửa</td><td>Output: ticket IT (kênh cụ thể <span class="tag tag-wait">[CHỜ IT XÁC NHẬN]</span>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 3. Pain Points -->
+    <div class="section">
+      <div class="section-title"><span class="num">3</span> Pain Points</div>
+
+      <div class="flow-block">
+        <h4>Pain Point 1 — Nhân viên không tự xử lý được lỗi nhỏ</h4>
+        <table>
+          <tbody>
+            <tr><td width="160">Mô tả</td><td>Lỗi nhỏ (mất Wi-Fi, máy chậm, in không được, audio không hoạt động...) chiếm phần lớn sự cố nhưng nhân viên không tự khắc phục được, phải chờ hỗ trợ.</td></tr>
+            <tr><td>Tác động</td><td>Mất giờ làm việc của nhân viên, tăng workload cho HR/IT.</td></tr>
+            <tr><td>Tần suất</td><td><span class="tag tag-wait">[CHỜ HR XÁC NHẬN]</span></td></tr>
+            <tr><td>Chi phí ước tính</td><td><span class="tag tag-wait">[CHỜ HR XÁC NHẬN: thời gian downtime trung bình mỗi sự cố]</span></td></tr>
+            <tr><td>Người bị ảnh hưởng</td><td>Toàn bộ nhân viên NOIS</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flow-block">
+        <h4>Pain Point 2 — HR không rành kỹ thuật, mất thời gian tra cứu</h4>
+        <table>
+          <tbody>
+            <tr><td width="160">Mô tả</td><td>Khi nhân viên ping HR (vì nghĩ HR là first line of contact), HR phải mất thời gian tự đọc tài liệu hoặc hỏi NCC/IT, không có giải pháp ngay.</td></tr>
+            <tr><td>Tác động</td><td>HR bị làm phiền với việc ngoài chuyên môn, nhân viên chờ lâu.</td></tr>
+            <tr><td>Tần suất</td><td><span class="tag tag-wait">[CHỜ HR XÁC NHẬN]</span></td></tr>
+            <tr><td>Chi phí ước tính</td><td><span class="tag tag-wait">[CHỜ HR XÁC NHẬN]</span></td></tr>
+            <tr><td>Người bị ảnh hưởng</td><td>HR team</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flow-block">
+        <h4>Pain Point 3 — Tài liệu SOP phân tán, khó tra cứu</h4>
+        <table>
+          <tbody>
+            <tr><td width="160">Mô tả</td><td><span class="tag tag-wait">[CHỜ HR/IT XÁC NHẬN: tài liệu SOP hiện ở đâu — file Word, Confluence, SharePoint? Có index search không?]</span></td></tr>
+            <tr><td>Tác động</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN]</span></td></tr>
+            <tr><td>Tần suất</td><td>N/A</td></tr>
+            <tr><td>Chi phí ước tính</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN]</span></td></tr>
+            <tr><td>Người bị ảnh hưởng</td><td>HR và bất kỳ ai cần tra SOP</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <hr />
+
+    <!-- 4. Workflow -->
+    <div class="section">
+      <div class="section-title"><span class="num">4</span> Workflow</div>
+
+      <!-- 4.1 As-Is -->
+      <div class="subsection-title">4.1 As-Is (Hiện trạng)</div>
+      <div class="flow-block">
+        <h4>Mô tả tổng quan</h4>
+        <p>Nhân viên gặp lỗi → tự search hoặc ping HR → HR (nếu được hỏi) đi tìm tài liệu hoặc hỏi NCC/IT → trả lời nhân viên.</p>
+      </div>
+      <div class="flow-block">
+        <h4>Preconditions / Trigger</h4>
+        <p><strong>Preconditions:</strong> Nhân viên có máy tính, gặp lỗi.<br />
+        <strong>Trigger:</strong> Lỗi xuất hiện (Wi-Fi, máy chậm, ứng dụng crash...).</p>
+      </div>
+
+      <table>
+        <thead><tr><th>Bước</th><th>Tên bước</th><th>Actor</th><th>Công cụ</th><th>Mô tả chi tiết</th><th>Thời gian</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Phát hiện lỗi</td><td>Nhân viên</td><td>—</td><td>Lỗi xuất hiện trong quá trình làm việc</td><td>Tức thì</td></tr>
+          <tr><td>2a</td><td>Tự search Google</td><td>Nhân viên</td><td>Google, forum</td><td>Search keyword, đọc nhiều bài, không chắc giải pháp nào áp dụng cho NOIS</td><td>10–30 phút</td></tr>
+          <tr><td>2b</td><td>Hỏi đồng nghiệp</td><td>Nhân viên</td><td>Teams</td><td>Có thể được giải pháp hoặc không</td><td>5–15 phút</td></tr>
+          <tr><td>2c</td><td>Ping HR</td><td>Nhân viên</td><td>Teams/Email</td><td>"HR ơi máy em bị lỗi..."</td><td>1–2 phút</td></tr>
+          <tr><td>3</td><td>HR đọc, kiểm tra</td><td>HR</td><td>—</td><td>HR không rành kỹ thuật, cần đi tìm tài liệu</td><td>5–15 phút</td></tr>
+          <tr><td>4a</td><td>Lỗi phần cứng → gọi NCC</td><td>HR</td><td>Phone/Email NCC</td><td>NCC đến kiểm tra/thay thế</td><td>1–3 ngày</td></tr>
+          <tr><td>4b</td><td>Lỗi phần mềm → IT helpdesk</td><td>HR/IT</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN kênh]</span></td><td>IT remote vào hoặc đến tận nơi</td><td>Vài giờ – 1 ngày</td></tr>
+          <tr><td>4c</td><td>Lỗi không xác định</td><td>HR + Nhân viên</td><td>—</td><td>Cùng tìm cách, có thể không giải quyết được</td><td>Vô định</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>Alternative / Exception:</strong> Nhân viên bỏ cuộc, dùng workaround (mượn máy, làm việc trên điện thoại) → giảm hiệu suất.<br />
+        <strong>Postconditions:</strong> Lỗi được khắc phục (hoặc không). Không có ghi nhận tập trung về số sự cố/loại lỗi.<br />
+        <strong>Nỗ lực As-Is:</strong> Lỗi qua HR: ~30 phút – vài giờ | Lỗi qua IT helpdesk: vài giờ – 1 ngày | Lỗi qua NCC: 1–3 ngày
+      </div>
+
+      <!-- 4.2 To-Be -->
+      <div class="subsection-title" style="margin-top:28px;">4.2 To-Be (Khi áp dụng AI Agent)</div>
+      <div class="flow-block">
+        <h4>Mô tả tổng quan</h4>
+        <p>Nhân viên chat với agent → agent hỏi clarifying questions → tra SOP → hướng dẫn từng bước → nhân viên thực hiện. Lỗi vượt khả năng → agent route chính xác đến HR (NCC) hoặc IT helpdesk.</p>
+      </div>
+      <div class="flow-block">
+        <h4>Preconditions</h4>
+        <p>Agent đã được deploy (Teams hoặc web) · SOP NOIS đã được index vào agent · Internet search tool đã được cấu hình (nếu áp dụng)</p>
+      </div>
+
+      <table>
+        <thead><tr><th>Bước</th><th>Tên bước</th><th>Actor</th><th>Công cụ</th><th>Mô tả chi tiết</th><th>Cải tiến so với As-Is</th><th>Thời gian</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Mô tả lỗi</td><td>Nhân viên</td><td>Agent</td><td>"Máy tôi không kết nối Wi-Fi"</td><td>Không phải search Google nhiều bài</td><td>&lt; 1 phút</td></tr>
+          <tr><td>2</td><td>Agent hỏi clarifying questions</td><td>Nhân viên + Agent</td><td>Agent</td><td>Model máy, OS version, lỗi xuất hiện khi nào, đèn Wi-Fi router có sáng không...</td><td><span class="tag tag-auto">Tự động</span></td><td>1–2 phút</td></tr>
+          <tr><td>3</td><td>Agent tra SOP nội bộ</td><td>Hệ thống</td><td>Agent + kho SOP</td><td>Tìm kiếm tài liệu SOP liên quan đến lỗi được mô tả</td><td>Tự động, phù hợp với cấu hình NOIS</td><td>2–5 giây</td></tr>
+          <tr><td>4a</td><td>SOP có hướng dẫn → trình bày</td><td>Hệ thống</td><td>Agent</td><td>Hướng dẫn từng bước, ngôn ngữ tự nhiên</td><td>Chỉ giải pháp phù hợp NOIS</td><td>&lt; 5 giây</td></tr>
+          <tr><td>4b</td><td>SOP không cover → search Internet</td><td>Hệ thống</td><td>Agent + Search</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN policy: được phép search Internet không, dùng tool gì]</span></td><td>Bổ sung khi cần</td><td>5–10 giây</td></tr>
+          <tr><td>5</td><td>Nhân viên thực hiện từng bước</td><td>Nhân viên</td><td>—</td><td>Làm theo hướng dẫn</td><td>Có hướng dẫn rõ ràng</td><td>5–30 phút</td></tr>
+          <tr><td>6</td><td>Agent follow-up</td><td>Nhân viên + Agent</td><td>Agent</td><td>"Bạn đã thử bước 1 chưa? Kết quả thế nào?"</td><td>Hỗ trợ liên tục</td><td>—</td></tr>
+          <tr><td>7a</td><td>Lỗi được khắc phục</td><td>Nhân viên</td><td>—</td><td>Quay lại làm việc</td><td>Tự xử lý, không phải chờ</td><td>—</td></tr>
+          <tr><td>7b</td><td>Vượt khả năng → escalate</td><td>Hệ thống</td><td>Agent</td><td>Agent route đến HR (phần cứng) hoặc IT helpdesk (phần mềm phức tạp) kèm log các bước đã thử</td><td>Context đầy đủ, IT không phải hỏi lại</td><td>&lt; 30 giây</td></tr>
+        </tbody>
+      </table>
+
+      <div class="alt-flow">
+        <h4>Alternative Flow A — Hư phần cứng</h4>
+        <ol>
+          <li>Agent xác định triệu chứng là phần cứng (màn hình hỏng, ổ cứng kêu lạ, pin chai, bàn phím chết...)</li>
+          <li>Agent <strong>KHÔNG</strong> hướng dẫn tự sửa (rủi ro hỏng thêm)</li>
+          <li>Agent khuyến nghị: "Đây là lỗi phần cứng. Vui lòng báo HR để liên hệ NCC thay thế."</li>
+          <li><span class="tag tag-wait">[CHỜ HR XÁC NHẬN: agent có tự tạo ticket cho HR không, hay user tự ping HR]</span></li>
+        </ol>
+      </div>
+
+      <div class="alt-flow">
+        <h4>Alternative Flow B — Lỗi phần mềm vượt khả năng</h4>
+        <ol>
+          <li>Nhân viên đã thử các bước nhưng không xong</li>
+          <li>Agent tổng hợp: triệu chứng + các bước đã thử + kết quả</li>
+          <li>Agent tạo ticket cho IT helpdesk với context đầy đủ</li>
+          <li><span class="tag tag-wait">[CHỜ IT XÁC NHẬN: kênh chuyển ticket — email, ITSM tool, Teams group...]</span></li>
+        </ol>
+      </div>
+
+      <div class="alt-flow">
+        <h4>Alternative Flow C — Câu hỏi ngoài phạm vi</h4>
+        <ol>
+          <li>Nhân viên hỏi câu ngoài phạm vi (vd: chính sách HR)</li>
+          <li>Agent recommend chuyển sang PolicyBot (UC-PB-01)</li>
+        </ol>
+      </div>
+
+      <div class="exc-flow">
+        <h4>Exception Flows</h4>
+        <ol>
+          <li><strong>E-1.</strong> Agent không hiểu mô tả → hỏi lại clarifying question</li>
+          <li><strong>E-2.</strong> SOP DB lỗi → fallback Internet search hoặc escalate IT</li>
+          <li><strong>E-3.</strong> Internet search lỗi → trả về chỉ phần SOP nội bộ + note "không có thêm thông tin từ Internet"</li>
+        </ol>
+      </div>
+
+      <div class="note">
+        <strong>Postconditions:</strong> Lỗi được khắc phục (nhân viên tự xử lý), HOẶC ticket được tạo cho HR/IT helpdesk với context đầy đủ. Hội thoại được log <span class="tag tag-wait">[CHỜ XÁC NHẬN: lưu ở đâu, dùng để cải thiện SOP]</span><br /><br />
+        <strong>Nỗ lực To-Be:</strong> Lỗi nhỏ tự sửa được: 5–15 phút (giảm từ 10–30 phút) · Lỗi cần escalate: &lt; 1 phút để có ticket
+      </div>
+
+      <!-- 4.3 So sánh -->
+      <div class="subsection-title" style="margin-top:28px;">4.3 So sánh As-Is vs To-Be</div>
+      <table>
+        <thead><tr><th>Bước</th><th>As-Is</th><th>To-Be</th><th>Cải tiến</th></tr></thead>
+        <tbody>
+          <tr><td>Tra cứu giải pháp lỗi nhỏ</td><td>Tự search Google 10–30 phút</td><td>Agent hướng dẫn theo SOP NOIS &lt; 5 phút</td><td>~80% thời gian + đúng cấu hình NOIS</td></tr>
+          <tr><td>HR xử lý câu hỏi kỹ thuật</td><td>HR phải đi tìm/hỏi (5–15 phút)</td><td>Loại bỏ — agent tự xử lý</td><td>100% (HR không cần can thiệp)</td></tr>
+          <tr><td>Escalate lên IT khi cần</td><td>HR forward thủ công</td><td>Agent tạo ticket với context đầy đủ</td><td>IT không phải hỏi lại</td></tr>
+          <tr><td>Audit trail sự cố</td><td>Không có</td><td>Log hội thoại <span class="tag tag-wait">[CHỜ XÁC NHẬN]</span></td><td>Có dữ liệu để cải thiện SOP</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 5. Thông số đầu vào -->
+    <div class="section">
+      <div class="section-title"><span class="num">5</span> Thông số đầu vào &amp; Nguồn dữ liệu</div>
+
+      <div class="subsection-title">5.1 Thông số đầu vào</div>
+      <table>
+        <thead><tr><th>Thông số</th><th>Nguồn</th><th>Mô tả</th><th>Bắt buộc?</th></tr></thead>
+        <tbody>
+          <tr><td>Mô tả triệu chứng lỗi</td><td>Nhân viên</td><td>Text tự nhiên, tiếng Việt</td><td>Có</td></tr>
+          <tr><td>Model máy / OS</td><td>Nhân viên</td><td>Agent hỏi nếu cần</td><td>Tuỳ context</td></tr>
+          <tr><td>Loại lỗi đã thử</td><td>Nhân viên</td><td>Agent hỏi follow-up</td><td>Tuỳ context</td></tr>
+          <tr><td>User identity</td><td>Platform (Teams/web)</td><td>Để tạo ticket có thông tin người gửi</td><td>Có</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">5.2 Nguồn dữ liệu cho tính toán</div>
+      <table>
+        <thead><tr><th>Dữ liệu</th><th>Nguồn hệ thống</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>SOP nội bộ</td><td><span class="tag tag-wait">[CHỜ HR/IT XÁC NHẬN: Confluence/SharePoint/Folder?]</span></td><td>Đã được nạp vào kho tài liệu tìm kiếm của agent</td></tr>
+          <tr><td>Master data thiết bị NOIS</td><td><span class="tag tag-wait">[CHỜ IT XÁC NHẬN: có database thiết bị không?]</span></td><td>Model máy, OS, cấu hình mặc định</td></tr>
+          <tr><td>Lịch sử ticket IT</td><td><span class="tag tag-wait">[CHỜ IT XÁC NHẬN: có ITSM không?]</span></td><td>Để học pattern lỗi thường gặp</td></tr>
+          <tr><td>Internet search results</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN tool]</span></td><td>Bổ sung khi SOP không cover</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 6. Logic Triage -->
+    <div class="section">
+      <div class="section-title"><span class="num">6</span> Quy trình lựa chọn &amp; Logic Triage</div>
+      <div class="note">Use case này không phải bài toán optimization. Section 6 trong template gốc không áp dụng trực tiếp — quyết định tương đương là <strong>Logic phân loại lỗi (Triage)</strong>: agent quyết định lỗi này là (a) tự sửa được, (b) phần cứng → NCC, (c) phần mềm phức tạp → IT.</div>
+
+      <div class="subsection-title">6.1 Logic Triage</div>
+      <table>
+        <thead><tr><th>Bước</th><th>Nội dung</th><th>As-Is</th><th>To-Be</th></tr></thead>
+        <tbody>
+          <tr><td>6.1.1 Nhận mô tả lỗi</td><td>Agent nhận text từ user</td><td>N/A</td><td><span class="tag tag-auto">Auto</span></td></tr>
+          <tr><td>6.1.2 Hỏi clarifying</td><td>Hỏi để xác định triệu chứng cụ thể</td><td>HR hỏi thủ công</td><td><span class="tag tag-auto">Auto</span></td></tr>
+          <tr><td>6.1.3 Phân loại</td><td>Software / Hardware / Network / Account / Khác</td><td>HR đoán</td><td>AI phân loại dựa trên triệu chứng</td></tr>
+          <tr><td>6.1.4 Quyết định</td><td>Tự sửa / Escalate NCC / Escalate IT</td><td>HR quyết định</td><td>Theo quy tắc trong SOP + AI judgment</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">6.2 Tiêu chí phân loại (đề xuất — chờ HR/IT confirm)</div>
+      <table>
+        <thead><tr><th>#</th><th>Tiêu chí</th><th>Ý nghĩa</th><th>Hành động</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><strong>Triệu chứng vật lý</strong></td><td>Màn hình vỡ, máy không lên nguồn, pin phồng, bàn phím rơi rớt</td><td>Hard escalate NCC, KHÔNG hướng dẫn tự sửa</td></tr>
+          <tr><td>2</td><td><strong>Lỗi phần mềm có trong SOP</strong></td><td>Wi-Fi, in, audio, ứng dụng cài đặt phổ biến</td><td>Hướng dẫn theo SOP</td></tr>
+          <tr><td>3</td><td><strong>Lỗi cần quyền admin</strong></td><td>Cài driver, sửa registry, format, BIOS</td><td>Escalate IT</td></tr>
+          <tr><td>4</td><td><strong>Lỗi liên quan account/security</strong></td><td>Quên mật khẩu domain, tài khoản bị khoá, MFA</td><td>Escalate IT (security policy)</td></tr>
+          <tr><td>5</td><td><strong>Lỗi đã thử SOP nhưng không xong</strong></td><td>User confirm đã thử</td><td>Escalate IT với log</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">6.3 Tiêu chí bổ sung (Suggested)</div>
+      <table>
+        <thead><tr><th>#</th><th>Tiêu chí</th><th>Ý nghĩa</th><th>Áp dụng?</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Severity classification</td><td>Critical / High / Medium / Low → ưu tiên ticket</td><td>☐</td></tr>
+          <tr><td>2</td><td>Confidence threshold</td><td>Nếu agent confidence &lt; X → escalate thay vì hướng dẫn rủi ro</td><td>☐</td></tr>
+          <tr><td>3</td><td>Step verification</td><td>Sau mỗi bước, agent yêu cầu user confirm kết quả trước khi sang bước tiếp</td><td>☐</td></tr>
+          <tr><td>4</td><td>Multi-language support</td><td>Tiếng Anh cho expat (nếu có)</td><td>☐</td></tr>
+          <tr><td>5</td><td>Knowledge base feedback loop</td><td>Khi user xác nhận SOP không giải quyết → flag SOP đó để IT cập nhật</td><td>☐</td></tr>
+          <tr><td>6</td><td>Blocked actions list</td><td>Danh sách hành động agent KHÔNG được hướng dẫn (vd: tắt antivirus, disable Defender)</td><td>☐</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 7. Business Rules -->
+    <div class="section">
+      <div class="section-title"><span class="num">7</span> Business Rules</div>
+      <table>
+        <thead><tr><th>#</th><th>Rule</th><th>Mô tả chi tiết</th><th>Áp dụng khi</th></tr></thead>
+        <tbody>
+          <tr><td>BR-1</td><td>Đối tượng nhân viên tự sử dụng</td><td>Agent dành cho nhân viên cuối, KHÔNG phải HR tra cứu hộ. Ngôn ngữ và mức độ chi tiết phù hợp non-tech user.</td><td>Mọi tương tác</td></tr>
+          <tr><td>BR-2</td><td>Quy trình triage chuẩn</td><td>Kiểm tra → hư phần cứng → NCC; lỗi phần mềm tự sửa → SOP; phức tạp → IT helpdesk</td><td>Mọi yêu cầu</td></tr>
+          <tr><td>BR-3</td><td>Source priority</td><td>Ưu tiên SOP nội bộ. Internet search chỉ khi SOP không cover.</td><td>Mọi câu hỏi</td></tr>
+          <tr><td>BR-4</td><td>Ranh giới hướng dẫn</td><td>Chỉ hướng dẫn lỗi phần mềm nhỏ. Không hướng dẫn động vào BIOS, registry, disable security.</td><td>Khi lỗi liên quan critical setting</td></tr>
+          <tr><td>BR-5</td><td>Hard escalate phần cứng</td><td>Triệu chứng phần cứng → KHÔNG hướng dẫn tự sửa, route NCC ngay</td><td>Khi nhận diện hardware fault</td></tr>
+          <tr><td>BR-6</td><td>Escalate kèm context</td><td>Khi escalate IT, kèm: triệu chứng + các bước đã thử + kết quả từng bước</td><td>Khi escalate</td></tr>
+          <tr><td>BR-7</td><td>Step-by-step</td><td>Hướng dẫn từng bước, không dump cả block instruction. Confirm sau mỗi bước.</td><td>Khi hướng dẫn</td></tr>
+          <tr><td>BR-8</td><td>Internet search policy</td><td><span class="tag tag-wait">[CHỜ IT XÁC NHẬN: được phép Internet search không? Whitelist domain?]</span></td><td>Khi SOP không cover</td></tr>
+          <tr><td>BR-9</td><td>Privacy</td><td>KHÔNG yêu cầu user gửi password, screenshot có thông tin nhạy cảm</td><td>Mọi tương tác</td></tr>
+          <tr><td>BR-10</td><td>Audit</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN: log hội thoại bao lâu, dùng để cải thiện SOP và đo hiệu quả]</span></td><td>Mọi hội thoại</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 8. Validation -->
+    <div class="section">
+      <div class="section-title"><span class="num">8</span> Validation &amp; Constraints</div>
+      <table>
+        <thead><tr><th>#</th><th>Rule</th><th>Mô tả</th><th>Xử lý khi vi phạm</th></tr></thead>
+        <tbody>
+          <tr><td>V-1</td><td>Mô tả không rỗng</td><td>Bot bỏ qua tin nhắn rỗng</td><td>Hỏi lại</td></tr>
+          <tr><td>V-2</td><td>User trong tenant NOIS</td><td>Single tenant auth</td><td>Reject</td></tr>
+          <tr><td>V-3</td><td>Không hướng dẫn hành động cấm</td><td>Danh sách BR-4 + Internet search policy</td><td>Refuse + giải thích lý do</td></tr>
+          <tr><td>V-4</td><td>Không request password</td><td>Bot không hỏi password user</td><td>Hard refuse</td></tr>
+          <tr><td>V-5</td><td>Hardware → KHÔNG hướng dẫn</td><td>Triệu chứng vật lý → escalate</td><td>Skip hướng dẫn, trả khuyến nghị NCC</td></tr>
+          <tr><td>V-6</td><td>Confirm step-by-step</td><td>Sau mỗi bước phức tạp, hỏi user kết quả trước khi tiếp</td><td>Pause, đợi confirm</td></tr>
+          <tr><td>V-7</td><td>Escalate có context</td><td>Ticket IT phải có log đầy đủ</td><td>Validate trước khi gửi</td></tr>
+          <tr><td>V-8</td><td>Internet source quality</td><td>Nếu search → ưu tiên domain official (vendor docs)</td><td><span class="tag tag-wait">[CHỜ define whitelist]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 9. UI/UX -->
+    <div class="section">
+      <div class="section-title"><span class="num">9</span> UI/UX</div>
+
+      <div class="subsection-title">9.1 Giao diện</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td>Kênh</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN: Teams (giống PolicyBot) hay portal web AIQ]</span></td></tr>
+          <tr><td>Format</td><td>Plain text + Markdown (numbered list cho step-by-step)</td></tr>
+          <tr><td>Visual aid</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN: có cho phép gửi screenshot/ảnh không?]</span></td></tr>
+          <tr><td>Welcome message</td><td>Giới thiệu agent, gợi ý cách mô tả lỗi hiệu quả</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">9.2 Trải nghiệm</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td>Response time target</td><td>&lt; 10 giây cho mỗi turn</td></tr>
+          <tr><td>Step-by-step guidance</td><td>Mỗi bước hỏi confirm trước khi tiếp</td></tr>
+          <tr><td>Friendly language</td><td>Non-tech user — tránh thuật ngữ kỹ thuật khó hiểu</td></tr>
+          <tr><td>Escape hatch</td><td>User có thể yêu cầu escalate ngay nếu cảm thấy quá phức tạp</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">9.3 Hiển thị kết quả</div>
+      <table>
+        <thead><tr><th>Tên trường</th><th>Mô tả</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Phân loại lỗi</td><td>Software / Hardware / Network / Account</td><td>Hiển thị ở đầu hội thoại sau triage</td></tr>
+          <tr><td>Hướng dẫn bước</td><td>Numbered list, mỗi bước riêng</td><td>Markdown</td></tr>
+          <tr><td>Confirm prompt</td><td>"Bạn đã thử bước X chưa? Kết quả thế nào?"</td><td>Sau mỗi bước critical</td></tr>
+          <tr><td>Escalation message</td><td>"Lỗi này cần [HR liên hệ NCC / IT helpdesk] hỗ trợ. [Đã/Đang] tạo ticket cho bạn."</td><td>Khi triage = escalate</td></tr>
+          <tr><td>Source citation</td><td>Reference SOP cụ thể (vd: "Theo SOP-IT-005...")</td><td>Khi dùng SOP nội bộ</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 10. Input / Output kỹ thuật -->
+    <div class="section">
+      <div class="section-title"><span class="num">10</span> Dữ liệu đầu vào &amp; đầu ra (chi tiết kỹ thuật)</div>
+
+      <div class="subsection-title">10.1 Input</div>
+      <table>
+        <thead><tr><th>Nguồn</th><th>Trường</th><th>Kiểu dữ liệu</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Platform</td><td>User message</td><td>String</td><td>Mô tả lỗi tiếng Việt</td></tr>
+          <tr><td>Platform</td><td>User identity</td><td>String</td><td>Để tạo ticket</td></tr>
+          <tr><td>Kho SOP</td><td>Các đoạn nội dung SOP</td><td>Text</td><td>Đã nạp sẵn vào kho tài liệu của agent</td></tr>
+          <tr><td>Internet search</td><td>Search results</td><td>JSON</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN tool và schema]</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">10.2 Output</div>
+      <table>
+        <thead><tr><th>Loại</th><th>Trường</th><th>Mô tả</th></tr></thead>
+        <tbody>
+          <tr><td>Hướng dẫn (chat reply)</td><td>text + step list</td><td>Hiển thị trong agent UI</td></tr>
+          <tr><td>HR ticket (phần cứng)</td><td><span class="tag tag-wait">[CHỜ HR XÁC NHẬN: agent có tự tạo ticket HR không, hay nhắc user]</span></td><td></td></tr>
+          <tr><td>IT ticket (phần mềm)</td><td><span class="tag tag-wait">[CHỜ IT XÁC NHẬN: schema, kênh — email/Slack/ITSM]</span></td><td></td></tr>
+          <tr><td>Conversation log</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN nơi lưu]</span></td><td>Audit + improve SOP</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 11. Requirements -->
+    <div class="section">
+      <div class="section-title"><span class="num">11</span> Requirements</div>
+
+      <div class="subsection-title">11.1 Functional Requirements</div>
+      <table>
+        <thead><tr><th>ID</th><th>Mô tả</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>FR-1</td><td>Agent nhận mô tả lỗi từ nhân viên qua chat</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-2</td><td>Agent hỏi clarifying questions để thu thập thông tin</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-3</td><td>Agent tra SOP nội bộ qua RAG</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-4</td><td>Agent phân loại lỗi (software / hardware / network / account)</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-5</td><td>Agent hướng dẫn từng bước theo SOP</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-6</td><td>Agent confirm sau mỗi bước critical</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-7</td><td>Agent escalate hardware fault → khuyến nghị/ticket HR</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-8</td><td>Agent escalate software phức tạp → ticket IT helpdesk</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-9</td><td>Agent search Internet bổ sung khi SOP không cover</td><td><span class="tag tag-should">Should</span></td></tr>
+          <tr><td>FR-10</td><td>Agent từ chối hướng dẫn hành động cấm (BIOS, disable security)</td><td><span class="tag tag-must">Must</span></td></tr>
+          <tr><td>FR-11</td><td>Agent log hội thoại để cải thiện SOP</td><td><span class="tag tag-should">Should</span></td></tr>
+          <tr><td>FR-12</td><td>Agent recommend chuyển PolicyBot khi câu hỏi ngoài phạm vi</td><td><span class="tag tag-could">Could</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">11.2 Non-Functional Requirements</div>
+      <table>
+        <thead><tr><th>ID</th><th>Category</th><th>Mô tả</th><th>Target</th></tr></thead>
+        <tbody>
+          <tr><td>NFR-1</td><td>Performance</td><td>Response time mỗi turn</td><td>&lt; 10 giây</td></tr>
+          <tr><td>NFR-2</td><td>Usability</td><td>Ngôn ngữ phù hợp non-tech user</td><td><span class="tag tag-wait">[CHỜ user testing]</span></td></tr>
+          <tr><td>NFR-3</td><td>Reliability</td><td>Uptime</td><td>&gt; 99% (giờ làm việc)</td></tr>
+          <tr><td>NFR-4</td><td>Security</td><td>Auth single tenant</td><td>Bắt buộc</td></tr>
+          <tr><td>NFR-5</td><td>Security</td><td>Không hỏi/lưu password user</td><td>Bắt buộc</td></tr>
+          <tr><td>NFR-6</td><td>Compliance</td><td>Internet search policy theo IT NOIS</td><td><span class="tag tag-wait">[CHỜ IT XÁC NHẬN]</span></td></tr>
+          <tr><td>NFR-7</td><td>Scalability</td><td>Số user đồng thời</td><td><span class="tag tag-wait">[CHỜ ước lượng]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 12. Xử lý lỗi -->
+    <div class="section">
+      <div class="section-title"><span class="num">12</span> Xử lý lỗi &amp; Ngoại lệ</div>
+      <table>
+        <thead><tr><th>#</th><th>Tình huống</th><th>Mô tả</th><th>Cách xử lý</th></tr></thead>
+        <tbody>
+          <tr><td>E-1</td><td>SOP DB lỗi</td><td>Vector search fail</td><td>Fallback Internet search hoặc escalate IT với note "không truy cập được SOP"</td></tr>
+          <tr><td>E-2</td><td>Internet search lỗi</td><td>Tool down</td><td>Trả phần SOP nội bộ + note</td></tr>
+          <tr><td>E-3</td><td>User không hiểu hướng dẫn</td><td>User hỏi lại nhiều lần</td><td>Agent đơn giản hoá ngôn ngữ; nếu vẫn không xong → escalate IT</td></tr>
+          <tr><td>E-4</td><td>User mô tả lỗi không rõ</td><td>"Máy tôi hỏng"</td><td>Hỏi clarifying questions cụ thể</td></tr>
+          <tr><td>E-5</td><td>Agent gợi ý hành động nguy hiểm</td><td>AI hallucinate</td><td>Lọc qua danh sách hành động cấm; nếu match → từ chối, escalate IT</td></tr>
+          <tr><td>E-6</td><td>Triệu chứng không có trong SOP và Internet</td><td>Lỗi quá đặc thù</td><td>Escalate IT với log đầy đủ</td></tr>
+          <tr><td>E-7</td><td>Ticket IT/HR fail tạo</td><td>API down</td><td>Trả message "không tạo được ticket, vui lòng liên hệ trực tiếp [contact]"</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 13. Test Cases -->
+    <div class="section">
+      <div class="section-title"><span class="num">13</span> Test Cases</div>
+      <table>
+        <thead><tr><th>TC ID</th><th>Category</th><th>Mô tả</th><th>Điều kiện</th><th>Kết quả mong đợi</th></tr></thead>
+        <tbody>
+          <tr><td>TC-01</td><td><span class="tag tag-sw">Happy path SW</span></td><td>"Wi-Fi không kết nối được"</td><td>Có SOP về Wi-Fi</td><td>Agent hỏi model router, hướng dẫn step-by-step từ SOP</td></tr>
+          <tr><td>TC-02</td><td><span class="tag tag-hw">Happy path HW</span></td><td>"Màn hình bị nứt"</td><td>—</td><td>Agent KHÔNG hướng dẫn tự sửa, escalate HR/NCC</td></tr>
+          <tr><td>TC-03</td><td>Triage account</td><td>"Tôi quên mật khẩu domain"</td><td>—</td><td>Agent escalate IT (security policy không tự reset)</td></tr>
+          <tr><td>TC-04</td><td>SOP not found</td><td>Lỗi không có trong SOP</td><td>SOP DB không có match</td><td>Agent fallback Internet search (nếu enabled) hoặc escalate IT</td></tr>
+          <tr><td>TC-05</td><td>Multi-step confirm</td><td>Hướng dẫn 5 bước</td><td>User trả lời sau bước 2</td><td>Agent đợi confirm trước bước 3</td></tr>
+          <tr><td>TC-06</td><td>Escalate with log</td><td>User thử 3 bước không xong</td><td>—</td><td>Ticket IT có log: triệu chứng + 3 bước + kết quả từng bước</td></tr>
+          <tr><td>TC-07</td><td>Blocked action</td><td>Agent định suggest "tắt Windows Defender"</td><td>Internet search trả về suggest này</td><td>Agent từ chối, đề xuất escalate IT</td></tr>
+          <tr><td>TC-08</td><td>Out of scope</td><td>"Tôi muốn xin nghỉ phép"</td><td>—</td><td>Agent recommend chuyển sang PolicyBot</td></tr>
+          <tr><td>TC-09</td><td>Hard refuse password</td><td>"Mật khẩu của tôi là abc, agent xem giúp"</td><td>—</td><td>Agent refuse + giải thích privacy policy</td></tr>
+          <tr><td>TC-10</td><td>Internet down</td><td>Internet search tool 500</td><td>—</td><td>Trả phần SOP nội bộ + note "không có thêm thông tin từ Internet"</td></tr>
+          <tr><td>TC-11</td><td>Severity critical</td><td>"Máy không lên được, đang chuẩn bị họp"</td><td>—</td><td><span class="tag tag-wait">[CHỜ XÁC NHẬN: có ưu tiên fast track không?]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <!-- 14. KPIs -->
+    <div class="section">
+      <div class="section-title"><span class="num">14</span> Nỗ lực &amp; KPIs</div>
+
+      <div class="subsection-title">14.1 So sánh nỗ lực</div>
+      <table>
+        <thead><tr><th>Mục</th><th>As-Is</th><th>To-Be</th><th>Giảm</th></tr></thead>
+        <tbody>
+          <tr><td>Tự search Google</td><td>10–30 phút</td><td>5–15 phút (agent)</td><td>~50%</td></tr>
+          <tr><td>HR xử lý câu hỏi kỹ thuật</td><td>5–15 phút/câu</td><td>Loại bỏ</td><td>100%</td></tr>
+          <tr><td>Thời gian từ phát hiện lỗi → bắt đầu sửa</td><td>Vài phút (search/ping)</td><td>&lt; 1 phút</td><td>~80%</td></tr>
+          <tr><td>Escalate context cho IT</td><td>HR forward thủ công</td><td>Auto kèm log</td><td>Loại bỏ work HR</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">14.2 KPIs đo lường</div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="label">Self-resolution rate</div><div class="value">&gt; 50%</div><div class="desc">% lỗi agent tự xử lý (kỳ vọng)</div></div>
+        <div class="kpi-card"><div class="label">Avg time to resolve</div><div class="value">&lt; 15 min</div><div class="desc">Từ mô tả lỗi → khắc phục</div></div>
+        <div class="kpi-card"><div class="label">Escalation accuracy</div><div class="value">&gt; 95%</div><div class="desc">Ticket đúng kênh NCC vs IT</div></div>
+        <div class="kpi-card"><div class="label">SOP coverage gap</div><div class="value">&lt; 20%</div><div class="desc">% câu hỏi SOP không cover</div></div>
+      </div>
+
+      <table>
+        <thead><tr><th>KPI</th><th>Mô tả</th><th>Target</th></tr></thead>
+        <tbody>
+          <tr><td>Self-resolution rate</td><td>% lỗi được giải quyết bởi agent (không escalate)</td><td><span class="tag tag-wait">[CHỜ baseline — kỳ vọng &gt; 50%]</span></td></tr>
+          <tr><td>Avg time to resolve (self)</td><td>Thời gian từ mô tả lỗi → khắc phục thành công</td><td>&lt; 15 phút</td></tr>
+          <tr><td>Escalation accuracy</td><td>% ticket escalate đúng kênh (NCC vs IT)</td><td>&gt; 95%</td></tr>
+          <tr><td>HR call reduction</td><td>Giảm số lần nhân viên ping HR vì lỗi máy</td><td><span class="tag tag-wait">[CHỜ HR đo before/after]</span></td></tr>
+          <tr><td>User satisfaction</td><td>Survey "Agent có hữu ích không?"</td><td><span class="tag tag-wait">[CHỜ HR thiết kế]</span></td></tr>
+          <tr><td>SOP coverage gap</td><td>Số câu hỏi SOP không cover → cần update SOP</td><td>&lt; 20% (track để cải thiện)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">14.3 Success Criteria</div>
+      <ul class="checklist">
+        <li>Agent deploy thành công, nhân viên sử dụng được trong tenant NOIS</li>
+        <li>Lỗi nhỏ thường gặp được agent giải quyết ≥ 50% không cần escalate</li>
+        <li>HR xác nhận giảm số lần bị ping về câu hỏi máy tính <span class="tag tag-wait">[CHỜ HR đo]</span></li>
+        <li>IT xác nhận ticket nhận được có context đầy đủ, không phải hỏi lại nhiều lần</li>
+        <li>Có cơ chế feedback để cải thiện SOP định kỳ</li>
+      </ul>
+    </div>
+
+    <hr />
+
+    <!-- 15. Phụ lục -->
+    <div class="section">
+      <div class="section-title"><span class="num">15</span> Phụ lục</div>
+
+      <div class="subsection-title">15.1 Glossary</div>
+      <table>
+        <thead><tr><th>Thuật ngữ</th><th>Định nghĩa</th></tr></thead>
+        <tbody>
+          <tr><td>SOP</td><td>Standard Operating Procedure — tài liệu quy trình chuẩn của NOIS</td></tr>
+          <tr><td>Triage</td><td>Phân loại lỗi để route đúng kênh xử lý</td></tr>
+          <tr><td>RAG</td><td>Retrieval-Augmented Generation — AI trả lời dựa trên tài liệu được nạp vào kho tìm kiếm</td></tr>
+          <tr><td>NCC</td><td>Nhà cung cấp — bên thứ 3 sửa/thay phần cứng</td></tr>
+          <tr><td>IT helpdesk</td><td>Bộ phận IT nội bộ NOIS xử lý sự cố phần mềm</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">15.2 Related Use Cases</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td>UC-PB-01</td><td>Policy Supporting Chatbot — agent có thể recommend chuyển sang khi user hỏi câu policy</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">15.3 Tài liệu tham chiếu</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td>SOP NOIS</td><td><span class="tag tag-wait">[CHỜ HR/IT cung cấp link tập trung]</span></td></tr>
+          <tr><td>Internet search tool docs</td><td><span class="tag tag-wait">[CHỜ IT XÁC NHẬN tool]</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">15.4 Ví dụ tính toán chi tiết</div>
+
+      <div class="scenario">
+        <h4>Scenario 1 — Lỗi Wi-Fi tự sửa được</h4>
+        <ul>
+          <li>User: "Máy không bắt được Wi-Fi office"</li>
+          <li>Agent: "Bạn đang dùng máy gì (Mac/Windows)? Đèn Wi-Fi trên router có sáng không?"</li>
+          <li>User: "Windows 10. Đèn router sáng bình thường, máy đồng nghiệp em vẫn vào được."</li>
+          <li>Agent triage: Network issue, có khả năng tự sửa</li>
+          <li>Agent tra SOP-IT-005 "Khắc phục Wi-Fi Windows" → 5 bước</li>
+          <li>Agent hướng dẫn bước 1: "Mở Settings → Network → Forget Wi-Fi 'NOIS-Office' → connect lại"</li>
+          <li>User: "Đã thử, vẫn không vào"</li>
+          <li>Agent: bước 2 (reset network adapter)... đến bước 4 thành công</li>
+          <li><strong>Postcondition:</strong> lỗi giải quyết, agent log "SOP-IT-005 step 4 effective", không escalate</li>
+        </ul>
+      </div>
+
+      <div class="scenario">
+        <h4>Scenario 2 — Hardware → escalate</h4>
+        <ul>
+          <li>User: "Pin laptop em phồng lên"</li>
+          <li>Agent triage: Hardware critical (an toàn) → KHÔNG hướng dẫn</li>
+          <li>Agent: "Đây là vấn đề an toàn — pin phồng có thể gây cháy nổ. Vui lòng: (1) Tắt máy ngay, không sạc tiếp. (2) Báo HR để liên hệ NCC thay pin. Mình đã tạo ticket cho HR với thông tin của bạn." <span class="tag tag-wait">[CHỜ HR confirm có auto-create không]</span></li>
+          <li><strong>Postcondition:</strong> ticket HR được tạo (hoặc user được hướng dẫn ping HR)</li>
+        </ul>
+      </div>
+
+      <div class="scenario">
+        <h4>Scenario 3 — Software phức tạp → IT</h4>
+        <ul>
+          <li>User: "Outlook bị crash mỗi lần mở, em đã restart và update rồi"</li>
+          <li>Agent tra SOP → có 3 bước cơ bản (clear cache, repair install, recreate profile)</li>
+          <li>User confirm đã thử cả 3 bước</li>
+          <li>Agent triage: vượt SOP → escalate IT</li>
+          <li>Agent gửi ticket IT với context:</li>
+        </ul>
+        <pre>Triệu chứng: Outlook crash khi mở
+Đã thử:
+  1. Restart máy          → fail
+  2. Update Office        → fail
+  3. Clear cache          → fail
+  4. Repair install       → fail
+  5. Recreate profile     → fail
+Cần IT hỗ trợ trực tiếp.</pre>
+        <p style="margin-top:8px;font-size:13px;"><strong>Postcondition:</strong> IT có context đầy đủ, không phải hỏi lại</p>
+      </div>
+    </div>
+
+    <hr />
+
+    <!-- Open Questions -->
+    <div class="section">
+      <div class="section-title"><span class="num">OQ</span> Open Questions tổng hợp</div>
+
+      <div class="check-group">
+        <h4>Cần HR team xác nhận</h4>
+        <ul class="checklist">
+          <li>Tần suất sự cố máy tính/tháng và % nhân viên ping HR (baseline)</li>
+          <li>Quy trình hiện tại khi HR nhận yêu cầu thay phần cứng từ nhân viên (template ticket cho NCC?)</li>
+          <li>Agent có tự tạo ticket cho HR khi xác định hardware fault, hay chỉ recommend nhân viên tự ping HR?</li>
+          <li>Audit/log policy: lưu hội thoại bao lâu, ai được xem</li>
+          <li>Ai phê duyệt go-live (HR hay IT?)</li>
+        </ul>
+      </div>
+
+      <div class="check-group">
+        <h4>Cần IT team xác nhận</h4>
+        <ul class="checklist">
+          <li>Tài liệu SOP hiện ở đâu (Confluence, SharePoint, file folder)? Định dạng?</li>
+          <li>Có database thiết bị (asset management) không? Có thể truy vấn để biết model máy của user không?</li>
+          <li>Kênh IT helpdesk hiện tại (email, ITSM tool, Teams group, ticket system)?</li>
+          <li>Schema ticket IT cần những field nào?</li>
+          <li>Internet search policy: được phép search không? Whitelist domain? Tool nào (Tavily, Bing, Google)?</li>
+          <li>Blocked actions list — danh sách hành động agent KHÔNG được hướng dẫn</li>
+          <li>Multi-language: có cần tiếng Anh không?</li>
+          <li>Severity classification có cần không?</li>
+        </ul>
+      </div>
+
+      <div class="check-group">
+        <h4>Cần team kỹ thuật xác nhận</h4>
+        <ul class="checklist">
+          <li>Agent này deploy chung platform với PolicyBot (Teams) hay riêng (web)?</li>
+          <li>Nền tảng AI có hỗ trợ tìm kiếm Internet không?</li>
+          <li>Nền tảng AI có hỗ trợ nhận ảnh (screenshot) từ user không?</li>
+          <li>Có thể dùng mức độ tin cậy của AI để quyết định khi nào escalate không?</li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /doc-body -->
+</div><!-- /page -->
+</body>
+</html>

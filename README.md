@@ -105,12 +105,6 @@ Mỗi user query → embed → chromadb top-k (default 3) → inject chunks vào
 
 **Vector index** lưu tại `./vector_index/` (gitignored). Xoá folder để reset hoàn toàn.
 
-## Commands
-
-- `/reset` — clear conversation log and pending state
-- `/ticket` — send current question as HR ticket
-- `/direct <question>` — bypass clarify, get direct answer
-
 ## Architecture reference
 
 - Spec: `C:\code\teams-bot\docs\use-cases\UC-PB-01-policy-chatbot.md` v0.3

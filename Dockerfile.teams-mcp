@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY pyproject.toml .
+RUN pip install --no-cache-dir "mcp>=1.9.4" httpx uvicorn
+
+COPY shared/teams_ticket_mcp.py shared/teams_ticket_mcp.py
+
+EXPOSE 8002
+
+CMD ["python", "shared/teams_ticket_mcp.py"]

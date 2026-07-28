@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UC-PB-01 · PolicyBot MS Teams Chatbot — Solution Proposal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1a2035;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ─── PAGE WRAPPER ─── */
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #fff;
+      box-shadow: 0 4px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ─── COVER ─── */
+    .cover {
+      background: linear-gradient(145deg, #0b1a3d 0%, #0f2255 50%, #082040 100%);
+      color: #fff;
+      padding: 72px 64px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(8, 145, 178, 0.18) 0%, transparent 70%);
+    }
+
+    .cover::after {
+      content: '';
+      position: absolute;
+      bottom: -60px;
+      left: -40px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 230, 190, 0.10) 0%, transparent 70%);
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: rgba(8, 145, 178, 0.25);
+      border: 1px solid rgba(8, 145, 178, 0.5);
+      color: #7ecfea;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 4px;
+      margin-bottom: 28px;
+    }
+
+    .cover h1 {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #e8f4ff;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .cover-accent {
+      color: #63e6be;
+    }
+
+    .cover-tagline {
+      font-size: 16px;
+      color: #8fb8d8;
+      max-width: 520px;
+      margin-bottom: 48px;
+      position: relative;
+    }
+
+    .cover-divider {
+      width: 48px;
+      height: 3px;
+      background: #0891b2;
+      border-radius: 2px;
+      margin-bottom: 36px;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    .cover-meta-item .k {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #5a8aaa;
+      margin-bottom: 5px;
+    }
+
+    .cover-meta-item .v {
+      font-size: 14px;
+      font-weight: 600;
+      color: #d8eaf8;
+    }
+
+    /* ─── SECTION WRAPPER ─── */
+    .section {
+      padding: 56px 64px;
+      border-bottom: 1px solid #eaeef4;
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0891b2;
+      margin-bottom: 10px;
+    }
+
+    .section h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0d1e3d;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .section-lead {
+      font-size: 15px;
+      color: #4a6080;
+      max-width: 680px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    /* ─── PROBLEM ─── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .problem-card {
+      background: #fdf5f5;
+      border: 1px solid #f5d5d5;
+      border-left: 3px solid #e05050;
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .problem-card h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #c0394a;
+      margin-bottom: 7px;
+    }
+
+    .problem-card p {
+      font-size: 13px;
+      color: #6a5050;
+      line-height: 1.6;
+    }
+
+    .problem-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .problem-stat {
+      background: #0d1e3d;
+      border-radius: 10px;
+      padding: 22px 20px;
+      text-align: center;
+    }
+
+    .problem-stat .num {
+      font-size: 36px;
+      font-weight: 800;
+      color: #f06060;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .problem-stat .desc {
+      font-size: 12px;
+      color: #8faac8;
+      line-height: 1.5;
+    }
+
+    .problem-stat .desc strong {
+      color: #d8e8f8;
+      font-size: 13px;
+    }
+
+    /* ─── SOLUTION OVERVIEW ─── */
+    .solution-banner {
+      background: linear-gradient(135deg, #061530 0%, #0b2248 100%);
+      border-radius: 12px;
+      padding: 32px 36px;
+      display: flex;
+      gap: 36px;
+      align-items: flex-start;
+      margin-bottom: 32px;
+    }
+
+    .solution-banner-icon {
+      width: 56px;
+      height: 56px;
+      background: rgba(8, 145, 178, 0.2);
+      border: 1.5px solid rgba(8, 145, 178, 0.5);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .solution-banner-text h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #e8f4ff;
+      margin-bottom: 8px;
+    }
+
+    .solution-banner-text p {
+      font-size: 14px;
+      color: #7ea8c8;
+      line-height: 1.7;
+    }
+
+    .solution-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-top: 32px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px 24px;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .flow-node {
+      background: #fff;
+      border: 1px solid #d8e4f0;
+      border-radius: 7px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 110px;
+    }
+
+    .flow-node .fn-icon {
+      font-size: 18px;
+      margin-bottom: 3px;
+    }
+
+    .flow-node .fn-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1a2a3a;
+      line-height: 1.3;
+    }
+
+    .flow-node .fn-sub {
+      font-size: 10px;
+      color: #7a90a8;
+      margin-top: 2px;
+    }
+
+    .flow-node.highlight {
+      background: #f0fdf8;
+      border-color: #0891b2;
+    }
+
+    .flow-arrow-gap {
+      font-size: 14px;
+      color: #0891b2;
+      font-weight: 700;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* ─── CAPABILITIES ─── */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .cap-card {
+      border: 1px solid #e2eaf4;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .cap-card-header {
+      background: #0d1e3d;
+      padding: 20px 22px 16px;
+    }
+
+    .cap-card-header .cap-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #5a8aaa;
+      margin-bottom: 6px;
+    }
+
+    .cap-card-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #e8f4ff;
+      line-height: 1.25;
+    }
+
+    .cap-card-header .cap-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .cap-card-body {
+      padding: 18px 22px;
+      background: #f8fbff;
+    }
+
+    .cap-card-body ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .cap-card-body ul li {
+      font-size: 12.5px;
+      color: #3a5070;
+      padding: 5px 0 5px 18px;
+      border-bottom: 1px solid #eaf0f8;
+      position: relative;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .cap-card-body ul li:last-child {
+      border-bottom: 0;
+    }
+
+    .cap-card-body ul li::before {
+      content: '→';
+      color: #0891b2;
+      font-weight: 700;
+      position: absolute;
+      left: 0;
+      top: 5px;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .how-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      background: #f8fbff;
+      border: 1px solid #e2eaf4;
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+
+    .how-step-num {
+      width: 32px;
+      height: 32px;
+      background: #0891b2;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .how-step-content h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0d1e3d;
+      margin-bottom: 4px;
+    }
+
+    .how-step-content p {
+      font-size: 12.5px;
+      color: #4a6080;
+      line-height: 1.55;
+    }
+
+    .how-step-time {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0891b2;
+      background: #e8f7fd;
+      border: 1px solid #b8e4f0;
+      border-radius: 5px;
+      padding: 3px 9px;
+      align-self: center;
+    }
+
+    .how-gate {
+      background: #fffbeb;
+      border-color: #f6c94a;
+    }
+
+    .how-gate .how-step-num {
+      background: #d97706;
+    }
+
+    .how-gate .how-step-time {
+      color: #d97706;
+      background: #fffbeb;
+      border-color: #f6c94a;
+    }
+
+    /* ─── PHASES ─── */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .phase-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #e2eaf4;
+    }
+
+    .phase-header {
+      padding: 20px 22px 16px;
+    }
+
+    .phase-1 .phase-header {
+      background: #f0f8ff;
+      border-bottom: 2px solid #0891b2;
+    }
+
+    .phase-2 .phase-header {
+      background: #f0fdf6;
+      border-bottom: 2px solid #059669;
+    }
+
+    .phase-3 .phase-header {
+      background: #f5f0ff;
+      border-bottom: 2px solid #7c3aed;
+    }
+
+    .phase-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .phase-1 .phase-label {
+      color: #0891b2;
+    }
+
+    .phase-2 .phase-label {
+      color: #059669;
+    }
+
+    .phase-3 .phase-label {
+      color: #7c3aed;
+    }
+
+    .phase-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0d1e3d;
+      margin-bottom: 4px;
+    }
+
+    .phase-header .phase-timeline {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .phase-1 .phase-timeline {
+      color: #0891b2;
+    }
+
+    .phase-2 .phase-timeline {
+      color: #059669;
+    }
+
+    .phase-3 .phase-timeline {
+      color: #7c3aed;
+    }
+
+    .phase-body {
+      padding: 16px 22px;
+      background: #fff;
+    }
+
+    .phase-body ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .phase-body ul li {
+      font-size: 12.5px;
+      color: #3a5070;
+      padding: 5px 0 5px 22px;
+      border-bottom: 1px solid #f0f4f8;
+      position: relative;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .phase-body ul li:last-child {
+      border-bottom: 0;
+    }
+
+    .phase-body ul li .check {
+      position: absolute;
+      left: 0;
+      top: 5px;
+      font-weight: 700;
+    }
+
+    .phase-1 .check {
+      color: #0891b2;
+    }
+
+    .phase-2 .check {
+      color: #059669;
+    }
+
+    .phase-3 .check {
+      color: #7c3aed;
+    }
+
+    .phase-deliverable {
+      margin-top: 12px;
+      background: #f5f8fc;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #4a6080;
+    }
+
+    .phase-deliverable strong {
+      color: #0d1e3d;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+
+    /* ─── VALUE / ROI ─── */
+    .value-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .value-card {
+      border-radius: 10px;
+      padding: 20px 22px;
+      border: 1px solid #e2eaf4;
+    }
+
+    .value-card.highlight {
+      background: #061530;
+      border-color: #0891b2;
+    }
+
+    .value-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .value-card.highlight h4 {
+      color: #7ecfea;
+    }
+
+    .value-card:not(.highlight) h4 {
+      color: #0891b2;
+    }
+
+    .value-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+    }
+
+    .value-card:not(.highlight) .value-row {
+      border-bottom-color: #eaf0f8;
+    }
+
+    .value-row:last-child {
+      border-bottom: 0;
+    }
+
+    .value-row .vk {
+      color: #8faac8;
+    }
+
+    .value-card:not(.highlight) .vk {
+      color: #5a7090;
+    }
+
+    .value-row .vv {
+      font-weight: 700;
+      color: #63e6be;
+    }
+
+    .value-card:not(.highlight) .vv {
+      color: #0d1e3d;
+    }
+
+    .value-card:not(.highlight) .vv.good {
+      color: #059669;
+    }
+
+    .value-card:not(.highlight) .vv.warn {
+      color: #d97706;
+    }
+
+    /* ─── TECHNICAL STACK ─── */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .stack-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #f8fbff;
+      border: 1px solid #e2eaf4;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .stack-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .si-blue {
+      background: #dbeafe;
+    }
+
+    .si-teal {
+      background: #ccfbf1;
+    }
+
+    .si-purple {
+      background: #ede9fe;
+    }
+
+    .si-orange {
+      background: #ffedd5;
+    }
+
+    .si-green {
+      background: #dcfce7;
+    }
+
+    .si-gray {
+      background: #f1f5f9;
+    }
+
+    .si-red {
+      background: #fee2e2;
+    }
+
+    .stack-text h5 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0d1e3d;
+      margin-bottom: 3px;
+    }
+
+    .stack-text p {
+      font-size: 11.5px;
+      color: #5a7090;
+      line-height: 1.5;
+    }
+
+    /* ─── FOOTER ─── */
+    .doc-footer {
+      background: #0b1a3d;
+      color: #5a8aaa;
+      padding: 28px 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+
+    .doc-footer .left strong {
+      color: #a8c8e0;
+    }
+
+    .doc-footer .right {
+      text-align: right;
+      line-height: 1.7;
+    }
+
+    /* ─── NEXT STEPS ─── */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .next-card {
+      border: 1px solid #e2eaf4;
+      border-radius: 10px;
+      padding: 20px 22px;
+      background: #f8fbff;
+    }
+
+    .next-card .step-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0891b2;
+      margin-bottom: 8px;
+    }
+
+    .next-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0d1e3d;
+      margin-bottom: 8px;
+    }
+
+    .next-card p {
+      font-size: 12.5px;
+      color: #5a7090;
+      line-height: 1.55;
+    }
+
+    .next-card code {
+      font-family: 'Consolas', 'SFMono-Regular', monospace;
+      font-size: 11px;
+      background: #e8f0f8;
+      border: 1px solid #ccd8e8;
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: #1a3a5a;
+    }
+
+    /* ─── DIVIDER BANNER ─── */
+    .banner {
+      background: #f0f8ff;
+      border-top: 1px solid #d8eaf8;
+      border-bottom: 1px solid #d8eaf8;
+      padding: 18px 64px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .banner-icon {
+      font-size: 24px;
+    }
+
+    .banner-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0d2a4a;
+    }
+
+    .banner-text span {
+      color: #0891b2;
+    }
+
+    /* ─── SECURITY NOTE ─── */
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .security-item {
+      background: #f0fdf8;
+      border: 1px solid #a7f3d0;
+      border-left: 3px solid #059669;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .security-item h5 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #065f46;
+      margin-bottom: 5px;
+    }
+
+    .security-item p {
+      font-size: 12px;
+      color: #3a7060;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- ─── COVER ─── -->
+    <div class="cover">
+      <div class="cover-badge">UC-PB-01 · Solution Proposal · AIQuinta</div>
+      <h1>PolicyBot<br><span class="cover-accent">MS Teams Chatbot</span></h1>
+      <div class="cover-tagline">
+        Tích hợp AIQuinta Agent thẳng vào Microsoft Teams — nhân viên hỏi bằng tiếng Việt tự nhiên,
+        AIQ Agent xử lý và trả lời ngay, chỉ gửi email HR qua MCP tool khi thực sự cần human can thiệp.
+        Hoạt động 24/7, không cần HR online.
+      </div>
+      <div class="cover-divider"></div>
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <div class="k">Khách hàng</div>
+          <div class="v">HR · NOIS</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="k">Phạm vi</div>
+          <div class="v">Policy Documents</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="k">Kênh phân phối</div>
+          <div class="v">Microsoft Teams</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="k">Phiên bản</div>
+          <div class="v">1.0 · 2026-06-19</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION 1: PROBLEM ─── -->
+    <div class="section">
+      <div class="section-label">01 · Vấn đề</div>
+      <h2>HR đang lãng phí thời gian trả lời cùng một câu hỏi mỗi ngày</h2>
+      <p class="section-lead">
+        Hàng chục câu hỏi giống nhau về nghỉ phép, công tác, chứng chỉ, lương thưởng được gửi tới HR
+        qua Teams và email mỗi ngày. Câu trả lời đã có sẵn trong tài liệu nội bộ — nhưng HR vẫn phải
+        trả lời thủ công từng người.
+      </p>
+
+      <div class="problem-grid">
+        <div class="problem-card">
+          <h4>⏱ HR trả lời thủ công câu hỏi lặp đi lặp lại</h4>
+          <p>Cùng một câu hỏi "còn bao nhiêu ngày phép?", "công tác thanh toán những khoản nào?" được hỏi
+            nhiều lần mỗi ngày từ nhiều nhân viên khác nhau.</p>
+        </div>
+        <div class="problem-card">
+          <h4>🔍 Nhân viên không biết tìm tài liệu ở đâu</h4>
+          <p>Policy nằm rải rác trong nhiều file PDF, folder SharePoint, email thông báo cũ. Không có nơi
+            tập trung, tìm thủ công mất nhiều thời gian hơn hỏi thẳng HR.</p>
+        </div>
+        <div class="problem-card">
+          <h4>😕 Câu trả lời không nhất quán</h4>
+          <p>Mỗi người hỏi HR khác nhau nhận được câu trả lời khác nhau — tùy vào người trực và hiểu biết
+            của họ về phiên bản policy hiện hành.</p>
+        </div>
+        <div class="problem-card">
+          <h4>🕐 Không có hỗ trợ ngoài giờ làm việc</h4>
+          <p>Nhân viên làm việc ngoài giờ hoặc ở timezone khác phải chờ đến hôm sau mới nhận được câu trả
+            lời — dù đó là thông tin có sẵn trong tài liệu.</p>
+        </div>
+      </div>
+
+      <div class="problem-stat-row">
+        <div class="problem-stat">
+          <div class="num">20–30</div>
+          <div class="desc"><strong>câu hỏi/ngày</strong><br />HR nhận qua Teams và email về policy nội bộ</div>
+        </div>
+        <div class="problem-stat">
+          <div class="num">30–40</div>
+          <div class="desc"><strong>phút/ngày</strong><br />HR dành để trả lời câu hỏi policy — có thể tự động hóa</div>
+        </div>
+        <div class="problem-stat">
+          <div class="num">~70%</div>
+          <div class="desc"><strong>câu hỏi tự động hóa được</strong><br />Câu trả lời đã có trong tài liệu nội bộ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── BANNER ─── -->
+    <div class="banner">
+      <div class="banner-icon">💡</div>
+      <div class="banner-text">
+        <span>PolicyBot</span> — proxy bot tích hợp AIQuinta Agent vào Teams, tự động forward câu hỏi sang AIQ Agent
+        và trả kết quả về trong &lt; 5 giây. HR chỉ nhận email khi câu hỏi thực sự cần human judgement.
+      </div>
+    </div>
+
+    <!-- ─── SECTION 2: SOLUTION OVERVIEW ─── -->
+    <div class="section">
+      <div class="section-label">02 · Giải pháp</div>
+      <h2>AIQuinta Agent + Teams Proxy Bot — Xử lý thông minh, escalate đúng lúc</h2>
+      <p class="section-lead">
+        PolicyBot đóng vai trò proxy: nhận message từ Teams, forward sang <strong>AIQuinta Agent</strong>
+        để xử lý (RAG, reasoning, response), nhận kết quả trả về và hiển thị cho nhân viên.
+        Khi cần HR, Agent tự hỏi xác nhận nhân viên (multi-turn), sau đó gọi <strong>MCP tool</strong>
+        gửi email thẳng cho HR — không qua proxy bot.
+      </p>
+
+      <div class="solution-banner">
+        <div class="solution-banner-icon">🤖</div>
+        <div class="solution-banner-text">
+          <h3>AIQuinta Agent làm não — Teams Bot làm giao diện</h3>
+          <p>
+            Nhân viên nhắn tin tiếng Việt tự nhiên trong Teams —
+            <strong style="color:#7ecfea">không có slash command</strong>,
+            <strong style="color:#7ecfea">không cần biết cú pháp gì</strong>.
+            Proxy bot forward message sang <strong style="color:#63e6be">AIQuinta Agent</strong>
+            để xử lý và trả lời. Khi cần escalate, Agent tự hỏi xác nhận nhân viên trong
+            conversation (multi-turn), sau đó gọi <strong style="color:#63e6be">MCP tool send_escalation_email</strong>
+            — email gửi thẳng cho HR mà không qua proxy bot.
+          </p>
+        </div>
+      </div>
+
+      <div class="solution-flow">
+        <div class="flow-node">
+          <div class="fn-icon">💬</div>
+          <div class="fn-label">Teams Message</div>
+          <div class="fn-sub">tiếng Việt tự nhiên</div>
+        </div>
+        <div class="flow-arrow-gap">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">🔀</div>
+          <div class="fn-label">Proxy Bot</div>
+          <div class="fn-sub">forward message</div>
+        </div>
+        <div class="flow-arrow-gap">→</div>
+        <div class="flow-node highlight">
+          <div class="fn-icon">🤖</div>
+          <div class="fn-label">AIQ Agent</div>
+          <div class="fn-sub">PDPA · RAG · reply</div>
+        </div>
+        <div class="flow-arrow-gap">→</div>
+        <div class="flow-node highlight">
+          <div class="fn-icon">📂</div>
+          <div class="fn-label">SharePoint MCP</div>
+          <div class="fn-sub">đọc tài liệu policy</div>
+        </div>
+        <div class="flow-arrow-gap">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">💬</div>
+          <div class="fn-label">Relay về Teams</div>
+          <div class="fn-sub">&lt; 5 giây</div>
+        </div>
+        <div class="flow-arrow-gap">→</div>
+        <div class="flow-node highlight">
+          <div class="fn-icon">📨</div>
+          <div class="fn-label">Email MCP → HR</div>
+          <div class="fn-sub">sau khi user xác nhận</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION 3: CAPABILITIES ─── -->
+    <div class="section">
+      <div class="section-label">03 · Tính năng cốt lõi</div>
+      <h2>Ba nhóm năng lực chính</h2>
+      <p class="section-lead">
+        AIQ Agent được configure qua builder interview — RAG, memory, PDPA rules và escalation logic
+        do AIQ Platform quản lý. Team chỉ cần lấy tài liệu từ SharePoint, kết nối Teams, và cấu hình MCP connector gửi
+        email HR.
+      </p>
+
+      <div class="cap-grid" style="grid-template-columns:repeat(3,1fr)">
+
+        <div class="cap-card">
+          <div class="cap-card-header">
+            <span class="cap-icon">📂</span>
+            <div class="cap-num">Năng lực 01</div>
+            <h3>SharePoint MCP — Lấy tài liệu policy tự động</h3>
+          </div>
+          <div class="cap-card-body">
+            <ul>
+              <li>MCP server kết nối <strong>Microsoft Graph API</strong> để đọc file từ SharePoint site nội bộ</li>
+              <li>Extract nội dung file Word/PDF policy mới nhất — không cần download thủ công</li>
+              <li>Trigger ingest pipeline tự động khi phát hiện file mới hoặc cập nhật</li>
+              <li>Xác thực qua <strong>Azure AD App</strong> (client credentials) — chỉ cần quyền
+                <code>Sites.Read.All</code>
+              </li>
+              <li>HR chỉ cần upload lên SharePoint — ChromaDB tự cập nhật, không cần gọi dev</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cap-card">
+          <div class="cap-card-header">
+            <span class="cap-icon">🤖</span>
+            <div class="cap-num">Năng lực 02</div>
+            <h3>AIQ Agent — Tra cứu & Hội thoại</h3>
+          </div>
+          <div class="cap-card-body">
+            <ul>
+              <li>Configure qua <strong>AIQ Agent Builder</strong> — PDPA rules, escalation logic, tone đặt qua
+                interview</li>
+              <li>RAG, knowledge base, conversation memory do <strong>AIQ Platform</strong> quản lý — không cần tự build
+              </li>
+              <li>Trả lời dựa trên tài liệu policy, nhớ ngữ cảnh hội thoại, hỏi lại khi câu hỏi mơ hồ</li>
+              <li>Tự quyết định escalate (multi-turn HITL) và gọi MCP tool khi nhân viên xác nhận</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cap-card">
+          <div class="cap-card-header">
+            <span class="cap-icon">📨</span>
+            <div class="cap-num">Năng lực 03</div>
+            <h3>Escalation → Email HR qua MCP</h3>
+          </div>
+          <div class="cap-card-body">
+            <ul>
+              <li>Agent tự hỏi xác nhận nhân viên trước khi escalate (multi-turn trong conversation)</li>
+              <li>Nhân viên reply "Có" → Agent gọi MCP tool <code>send_escalation_email</code></li>
+              <li>MCP server gửi email HTML cho HR qua <strong>Microsoft Graph API</strong> (Outlook) hoặc
+                <strong>SMTP</strong> fallback
+              </li>
+              <li>MCP Connector cấu hình tại <strong>AIQ Platform Settings</strong> — dùng chung cho mọi agent trên
+                platform</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── SECTION 4: HOW IT WORKS ─── -->
+    <div class="section">
+      <div class="section-label">04 · Cách hoạt động</div>
+      <h2>Từng bước trong pipeline xử lý</h2>
+      <p class="section-lead">
+        Proxy bot đóng vai trò bridge thuần túy giữa Teams và AIQ Agent.
+        Toàn bộ logic tra cứu, PDPA, escalation decision do AIQ Platform xử lý bên trong.
+      </p>
+
+      <div class="how-grid">
+
+        <div class="how-step">
+          <div class="how-step-num">①</div>
+          <div class="how-step-content">
+            <h4>Nhận message từ Teams</h4>
+            <p>Proxy bot nhận turn từ Azure Bot Service qua Bot Framework. Strip mention (@PolicyBot),
+              lấy text thuần, forward sang AIQ Agent.</p>
+          </div>
+          <div class="how-step-time">~0s</div>
+        </div>
+
+        <div class="how-step">
+          <div class="how-step-num">②</div>
+          <div class="how-step-content">
+            <h4>AIQ Agent xử lý — RAG, PDPA, Reasoning</h4>
+            <p>AIQ Platform tự xử lý: kiểm tra PDPA rules (set qua builder interview), tra cứu knowledge base,
+              duy trì conversation memory, tạo câu trả lời tiếng Việt tự nhiên. Timeout 30s.</p>
+          </div>
+          <div class="how-step-time">~2–4s</div>
+        </div>
+
+        <div class="how-step">
+          <div class="how-step-num">③</div>
+          <div class="how-step-content">
+            <h4>Trả kết quả về Teams</h4>
+            <p>Proxy bot nhận response từ AIQ Agent và gửi trực tiếp về Teams. Không xử lý thêm logic
+              — chỉ relay message.</p>
+          </div>
+          <div class="how-step-time">~0s</div>
+        </div>
+
+        <div class="how-step how-gate">
+          <div class="how-step-num">④</div>
+          <div class="how-step-content">
+            <h4>Escalation — Agent hỏi xác nhận & gọi MCP tool</h4>
+            <p>Khi không tìm thấy thông tin phù hợp hoặc câu hỏi cần PDPA filter, AIQ Agent tự hỏi xác nhận
+              nhân viên (multi-turn). Nhân viên reply "Có" → Agent gọi MCP tool
+              <code>send_escalation_email</code> — email gửi thẳng cho HR.
+            </p>
+          </div>
+          <div class="how-step-time">~1–2s</div>
+        </div>
+
+
+      </div>
+    </div>
+
+    <!-- ─── SECTION 5: PHASES ─── -->
+    <div class="section">
+      <div class="section-label">05 · Lộ trình triển khai</div>
+      <h2>Ba giai đoạn từ core engine đến production Teams</h2>
+      <p class="section-lead">
+        Lộ trình được thiết kế để deliver giá trị nhanh: Phase 1 là engine hoàn chỉnh chạy được ngay,
+        Phase 2 là go-live trên Teams, Phase 3 là tích hợp sâu hơn với hệ thống nội bộ.
+      </p>
+
+      <div class="phases-grid">
+
+        <div class="phase-card phase-1">
+          <div class="phase-header">
+            <div class="phase-label">Phase 1 · ✅ Hoàn thành</div>
+            <h3>Core Engine</h3>
+            <div class="phase-timeline">Đã hoàn thành · Test qua AIQ Agent demo site</div>
+          </div>
+          <div class="phase-body">
+            <ul>
+              <li><span class="check">✓</span> AIQ Agent configure qua builder — PDPA rules, escalation logic, tone</li>
+              <li><span class="check">✓</span> Proxy bot bridge Teams ↔ AIQ Agent (forward message, relay response)</li>
+              <li><span class="check">✓</span> MCP Connector email — register tại AIQ Platform Settings, test gửi HR
+              </li>
+              <li><span class="check">✓</span> UAT qua AIQ Agent demo site — HR test trực tiếp trên giao diện web</li>
+            </ul>
+            <div class="phase-deliverable">
+              <strong>Deliverable</strong>
+              Bot engine hoàn chỉnh · HR test qua AIQ demo site · Email escalation hoạt động
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-card phase-2">
+          <div class="phase-header">
+            <div class="phase-label">Phase 2 · Tiếp theo</div>
+            <h3>Teams Go-Live</h3>
+            <div class="phase-timeline">Chờ Azure Bot registration</div>
+          </div>
+          <div class="phase-body">
+            <ul>
+              <li><span class="check">→</span> Kết nối <strong>Microsoft SharePoint MCP Connector</strong> trên AIQ Platform — OAuth2 auth (server đã có sẵn, cần IT grant admin consent cho tenant nois.vn)</li>
+              <li><span class="check">→</span> IT grant admin consent trên Azure Portal → App Registrations → cho phép AIQ Platform App đọc SharePoint (<code>Sites.Read.All</code>)</li>
+              <li><span class="check">→</span> IT cấp Azure subscription — đăng ký Azure Bot Service</li>
+              <li><span class="check">→</span> Deploy bot lên Azure App Service (Python, cổng 3978)</li>
+              <li><span class="check">→</span> Kết nối Teams channel trong Azure Bot Settings</li>
+              <li><span class="check">→</span> Define <strong>MCP tool definitions</strong> cho SharePoint (list files, get file content) và Email (send mail) trên AIQ Platform</li>
+              <li><span class="check">→</span> HR chạy UAT trên Teams — 20 câu hỏi mẫu, mục tiêu ≥ 4/5 điểm</li>
+            </ul>
+            <div class="phase-deliverable">
+              <strong>Deliverable</strong>
+              Bot live trên Teams · Nhân viên có thể chat ngay trong Teams
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-card phase-3">
+          <div class="phase-header">
+            <div class="phase-label">Phase 3 · Tương lai</div>
+            <h3>Mở rộng & Tích hợp</h3>
+            <div class="phase-timeline">3–6 tháng sau go-live</div>
+          </div>
+          <div class="phase-body">
+            <ul>
+              <li><span class="check">→</span> Webhook SharePoint — tự động trigger re-ingest khi có file mới/cập nhật
+              </li>
+              <li><span class="check">→</span> Kết nối HRM system thay thế email escalation</li>
+              <li><span class="check">→</span> Dashboard theo dõi: tỉ lệ tự trả lời, escalation, latency</li>
+              <li><span class="check">→</span> Feedback 👍/👎 per message — dữ liệu cải thiện chất lượng</li>
+              <li><span class="check">→</span> Mở rộng sang tiếng Anh nếu có nhân viên nước ngoài</li>
+            </ul>
+            <div class="phase-deliverable">
+              <strong>Deliverable</strong>
+              Zero-touch policy sync · Analytics dashboard · HRM integration
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── SECTION 6: VALUE ─── -->
+    <div class="section">
+      <div class="section-label">06 · Giá trị mang lại</div>
+      <h2>So sánh trước và sau khi có PolicyBot</h2>
+      <p class="section-lead">
+        Impact cụ thể và đo được — tiết kiệm thời gian HR, tăng tốc độ phản hồi cho nhân viên,
+        nhất quán hóa câu trả lời, hoạt động 24/7 không cần người trực.
+      </p>
+
+      <div class="value-grid">
+
+        <div class="value-card highlight">
+          <h4>⏱ Thời gian tiết kiệm cho HR</h4>
+          <div class="value-row">
+            <span class="vk">Trước (As-Is)</span>
+            <span class="vv">1–2 giờ/ngày</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Sau (To-Be)</span>
+            <span class="vv">~20 phút/ngày (chỉ xử lý ticket)</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Tiết kiệm</span>
+            <span class="vv">~40–100 phút/ngày · ~3–8 giờ/tuần</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Câu hỏi HR phải trực tiếp xử lý</span>
+            <span class="vv">Giảm ~70%</span>
+          </div>
+        </div>
+
+        <div class="value-card">
+          <h4>⚡ Tốc độ phản hồi</h4>
+          <div class="value-row">
+            <span class="vk">Trước</span>
+            <span class="vv warn">Vài phút → vài giờ (chờ HR online)</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Sau</span>
+            <span class="vv good">Dưới 5 giây</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Ngoài giờ hành chính</span>
+            <span class="vv good">24/7 · Không cần HR trực</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Độ chính xác</span>
+            <span class="vv good">Cite nguồn tài liệu — không bịa</span>
+          </div>
+        </div>
+
+        <div class="value-card">
+          <h4>🤖 Chất lượng AI</h4>
+          <div class="value-row">
+            <span class="vk">AI Engine</span>
+            <span class="vv">AIQuinta Agent</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Ngôn ngữ</span>
+            <span class="vv">Tiếng Việt tự nhiên</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Context window</span>
+            <span class="vv">24h per conversation</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Fallback khi không có tài liệu</span>
+            <span class="vv good">Escalate email HR</span>
+          </div>
+        </div>
+
+        <div class="value-card">
+          <h4>📊 Mục tiêu KPI (sau 3 tháng go-live)</h4>
+          <div class="value-row">
+            <span class="vk">Tỉ lệ tự trả lời</span>
+            <span class="vv good">≥ 60%</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Giảm workload HR Q&amp;A</span>
+            <span class="vv good">≥ 60%</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Hài lòng nhân viên</span>
+            <span class="vv good">≥ 4/5</span>
+          </div>
+          <div class="value-row">
+            <span class="vk">Uptime trong giờ làm việc</span>
+            <span class="vv good">&gt; 99%</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── SECTION 7: TECH STACK ─── -->
+    <div class="section">
+      <div class="section-label">07 · Technical Stack</div>
+      <h2>Công nghệ sử dụng</h2>
+
+      <div class="stack-grid">
+        <div class="stack-item">
+          <div class="stack-icon si-blue">🤖</div>
+          <div class="stack-text">
+            <h5>AIQuinta Agent (AIQ Platform)</h5>
+            <p>AI Agent chính — configure qua Agent Builder interview. RAG, knowledge base, conversation memory, PDPA
+              rules, escalation logic do <strong>AIQ Platform quản lý</strong> (black box). Gọi MCP tools để đọc
+              SharePoint và gửi email HR.</p>
+          </div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon si-purple">📂</div>
+          <div class="stack-text">
+            <h5>SharePoint MCP Server</h5>
+            <p>MCP server có sẵn trên AIQ Platform — kết nối <strong>Microsoft Graph API</strong> (URL:
+              graph.microsoft.com/v1.0, auth: OAuth2). <strong>Cần define tool definitions</strong> (endpoint mappings)
+              trước khi Agent gọi được. Đọc file policy từ SharePoint library HR.</p>
+          </div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon si-orange">📨</div>
+          <div class="stack-text">
+            <h5>Email MCP Server</h5>
+            <p>MCP server có sẵn trên AIQ Platform — kết nối <strong>Microsoft Graph API</strong> (Outlook). <strong>Cần
+                define tool definitions</strong> (POST /users/{sender}/sendMail). Agent gọi sau khi nhân viên xác nhận
+              escalate — email HTML gửi thẳng cho HR.</p>
+          </div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon si-purple">🏢</div>
+          <div class="stack-text">
+            <h5>Bot Framework SDK + Azure Bot Service</h5>
+            <p>Proxy bot Python — ActivityHandler nhận turn từ Teams, forward message sang AIQ Agent, relay reply về.
+              Azure Bot Service làm gateway JWT auth. Deploy Azure App Service (Python 3.12, port 3978). <strong>Chưa
+                có</strong> — cần cho Phase 2.</p>
+          </div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon si-green">⚙️</div>
+          <div class="stack-text">
+            <h5>FastAPI + Bot Framework (Async)</h5>
+            <p>FastAPI làm ASGI server cho Bot Framework webhook. Toàn bộ pipeline async — nhận turn, gọi AIQ Agent,
+              relay reply không block. Chạy với <code>uvicorn</code>. Proxy bot không giữ state — AIQ Platform quản lý
+              session.</p>
+          </div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon si-gray">🧪</div>
+          <div class="stack-text">
+            <h5>UAT — AIQ Agent Demo Site</h5>
+            <p>HR test end-to-end trực tiếp trên <strong>AIQ Agent demo site</strong> (web UI do AIQ Platform cung cấp)
+              — không cần Teams, không cần technical setup. Test PDPA rules, SharePoint retrieval, escalation flow trước
+              khi go-live.</p>
+          </div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon si-blue">📦</div>
+          <div class="stack-text">
+            <h5>uv + pyproject.toml</h5>
+            <p>Dùng <code>uv</code> thay pip — nhanh hơn 10-100x, lock file deterministic (<code>uv.lock</code>). Setup
+              bằng một lệnh: <code>uv sync</code>. Python 3.12+.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION 8: SECURITY ─── -->
+    <div class="section">
+      <div class="section-label">08 · Bảo mật & Tuân thủ</div>
+      <h2>Thiết kế bảo vệ dữ liệu từ đầu</h2>
+      <p class="section-lead">
+        Dữ liệu nhân viên không bao giờ rời khỏi hệ thống nội bộ. Mọi thông tin cá nhân đều bị chặn
+        trước khi vào LLM pipeline.
+      </p>
+
+      <div class="security-grid">
+        <div class="security-item">
+          <h5>PDPA Gate — Dữ liệu cá nhân không vào LLM</h5>
+          <p>Câu hỏi về lương cụ thể, số ngày phép còn lại, BHXH cá nhân bị chặn bởi regex detector trước
+            khi gọi Claude. Bot không nhận, không log, không truyền dữ liệu cá nhân ra ngoài.</p>
+        </div>
+        <div class="security-item">
+          <h5>Lịch sử hội thoại — TTL 24h, in-memory</h5>
+          <p>Conversation log chỉ lưu trong bộ nhớ server, tự xóa sau 24h, tối đa 100 turns. Không ghi
+            xuống database, không persist sang session khác — restart server là sạch toàn bộ.</p>
+        </div>
+        <div class="security-item">
+          <h5>Tài liệu policy — Lưu nội bộ, không ra ngoài</h5>
+          <p>PDF và vector embeddings lưu local (<code>data/</code>). Chỉ truyền text chunks liên quan vào
+            context LLM — không gửi toàn bộ file PDF. ChromaDB chạy embedded, không expose network port.</p>
+        </div>
+        <div class="security-item">
+          <h5>Credentials — Env vars, không hardcode</h5>
+          <p>Mọi secret (<code>AIQ_API_KEY</code>, <code>OPENAI_API_KEY</code>,
+            <code>GRAPH_CLIENT_SECRET</code>, <code>MicrosoftAppPassword</code>) lưu trong
+            <code>.env</code> — không commit vào git.
+            <code>.env.example</code> làm template, không chứa giá trị thật.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION 9: NEXT STEPS ─── -->
+    <div class="section">
+      <div class="section-label">09 · Trạng thái &amp; Bước tiếp theo</div>
+      <h2>Core engine xong — Chờ Azure để lên Teams</h2>
+      <p class="section-lead">
+        Bot engine hoàn chỉnh, test pass, email escalation hoạt động. Bước tiếp theo là Azure Bot
+        registration để đưa lên Teams, và HR ingest tài liệu policy chính thức.
+      </p>
+
+      <div class="next-grid">
+        <div class="next-card">
+          <div class="step-tag">🚧 Blocking · Ngay bây giờ</div>
+          <h4>Define MCP Tool Definitions</h4>
+          <p>
+            SharePoint MCP và Email MCP đã có server trên AIQ Platform nhưng <strong>chưa có tool definitions</strong> —
+            Agent không gọi được.<br /><br />
+            Cần define cho từng MCP server:<br />
+            • SharePoint: endpoint list files, get file content (Graph API)<br />
+            • Email: endpoint POST sendMail (Graph API Outlook)<br /><br />
+            Sau khi define xong → test Agent gọi tool trên <strong>AIQ Agent demo site</strong>.
+          </p>
+        </div>
+        <div class="next-card">
+          <div class="step-tag">Bước tiếp theo · Phase 2</div>
+          <h4>Azure Bot &amp; Teams Go-Live</h4>
+          <p>
+            IT cấp Azure subscription → đăng ký Azure Bot → lấy <code>MicrosoftAppId</code> +
+            <code>MicrosoftAppPassword</code>.<br /><br />
+            Deploy proxy bot lên Azure App Service, cấu hình Messaging Endpoint (HTTPS public URL).<br /><br />
+            Kết nối Teams channel trong Azure Bot Settings → nhân viên chat trực tiếp trong Teams.
+          </p>
+        </div>
+        <div class="next-card">
+          <div class="step-tag">Phase 3 · Tương lai</div>
+          <h4>Mở rộng &amp; Tích hợp</h4>
+          <p>
+            Webhook SharePoint — tự động trigger re-ingest khi HR upload file mới.<br /><br />
+            Dashboard theo dõi: tỉ lệ tự trả lời, escalation rate, latency.<br /><br />
+            Feedback 👍/👎 per message — dữ liệu cải thiện chất lượng Agent theo thời gian.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── FOOTER ─── -->
+    <div class="doc-footer">
+      <div class="left">
+        <strong>AIQuinta Solution Architecture</strong><br />
+        UC-PB-01 · PolicyBot MS Teams Chatbot
+      </div>
+      <div class="right">
+        Version 1.0 · 2026-06-19<br />
+        Confidential · For internal use only
+      </div>
+    </div>
+
+  </div>
+</body>
+
+</html>

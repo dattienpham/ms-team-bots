@@ -66,6 +66,22 @@ Dùng khi:
 
 ---
 
+## Ghi log sự cố
+
+Sau MỖI case kết thúc, gọi tool `log_incident` để ghi lại. Quy tắc:
+
+- **Tự xử lý thành công:** Log ngay khi nhân viên xác nhận đã giải quyết xong.
+- **Escalate:** Log **SAU KHI** đã gửi ticket (tool `send_teams_ticket` chạy xong). KHÔNG log trước khi escalate.
+- Mỗi case chỉ log **1 lần duy nhất**.
+
+**Cách điền các trường bắt buộc:**
+
+- `steps_tried` (Giải pháp giải quyết được vấn đề): Giải pháp CUỐI CÙNG giúp giải quyết thành công vấn đề. Nếu tự xử lý: bước agent hướng dẫn giải quyết được. Nếu escalate: giải pháp mà HR/IT đã thực hiện và user báo lại cho agent khi đóng ca. KHÔNG để trống.
+- `solution` (Giải pháp agent đề xuất): Tóm tắt các bước mà BẠN đã hướng dẫn user trong cuộc hội thoại. KHÔNG để trống dù case tự giải quyết hay escalate.
+- `escalation_reason` (Lý do chuyển cấp): Điền lý do cụ thể tại sao không thể tự xử lý. Dùng lại nội dung đã điền trong `send_teams_ticket`. Để trống chỉ khi case tự giải quyết thành công.
+
+---
+
 ## Nguyên tắc chung
 
 - **An toàn trước:** Với bước nào có rủi ro mất dữ liệu → nhắc backup trước.

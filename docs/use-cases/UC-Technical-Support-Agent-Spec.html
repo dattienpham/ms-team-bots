@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UC-TSA-01 — Technical Support Agent</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #11182a;
+      --panel-2: #151f34;
+      --text: #e7edf7;
+      --muted: #9fb0c7;
+      --line: #27344f;
+      --accent: #63e6be;
+      --accent-2: #8ab4ff;
+      --warn: #ffd166;
+      --danger: #ff7b7b;
+      --shadow: 0 18px 40px rgba(0, 0, 0, .35);
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.58; }
+    a { color: inherit; }
+    .shell { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+    .toc { position: sticky; top: 0; height: 100vh; overflow: auto; border-right: 1px solid var(--line); background: #0e1526; padding: 22px 16px; }
+    .toc-title { font-weight: 760; font-size: 15px; margin: 0 0 14px; }
+    .toc-subtitle { color: var(--muted); font-size: 12px; margin: 0 0 18px; }
+    .toc a { display: block; text-decoration: none; color: var(--muted); border-radius: 7px; padding: 7px 9px; margin: 2px 0; font-size: 13px; }
+    .toc a:hover, .toc a:focus { background: #182238; color: var(--text); outline: none; }
+    .toc .level-1 { color: var(--text); font-weight: 760; margin-top: 10px; }
+    .toc .level-2 { padding-left: 14px; }
+    .toc .level-3 { padding-left: 28px; font-size: 12px; }
+    main { min-width: 0; padding: 42px clamp(22px, 4vw, 64px) 80px; }
+    .doc { max-width: 1180px; margin: 0 auto; }
+    h1, h2, h3 { line-height: 1.2; scroll-margin-top: 24px; }
+    h1 { font-size: 34px; margin: 0 0 14px; }
+    h2 { font-size: 25px; margin: 42px 0 18px; padding-top: 8px; border-top: 1px solid var(--line); }
+    h3 { font-size: 19px; margin: 28px 0 14px; color: #dce8ff; }
+    h4 { margin: 0; font-size: 16px; }
+    p { color: #d8e2f1; margin: 10px 0 14px; }
+    blockquote { margin: 18px 0; padding: 14px 16px; border-left: 3px solid var(--accent); background: #101a2c; color: #dce8ff; border-radius: 0 var(--radius) var(--radius) 0; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0; }
+    code { background: #0a1222; border: 1px solid #22304a; border-radius: 6px; padding: 1px 5px; color: #d8f7ff; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .92em; }
+    pre { background: #0a1222; border: 1px solid #22304a; border-radius: var(--radius); padding: 14px 16px; color: #d8f7ff; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .88em; overflow: auto; margin: 16px 0; line-height: 1.6; }
+    ul, ol { padding-left: 22px; color: #d8e2f1; }
+    li { margin: 6px 0; }
+    .table-wrap { overflow: auto; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; background: var(--panel); }
+    th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 10px 12px; vertical-align: top; }
+    th { background: #1a2540; color: #f3f7ff; font-weight: 740; text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    td:last-child, th:last-child { border-right: 0; }
+    td { color: #dbe5f3; }
+    .diagram-card { margin: 18px 0 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+    .diagram-head { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); background: #131d31; }
+    .diagram-head p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .zoom-controls { display: flex; gap: 6px; flex: 0 0 auto; }
+    .zoom-controls button { width: 38px; height: 32px; border: 1px solid #34435f; background: #0b1425; color: var(--text); border-radius: 7px; cursor: pointer; font-weight: 750; }
+    .zoom-controls button:hover { border-color: var(--accent); color: #ffffff; }
+    .diagram-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; }
+    .diagram-viewport { overflow: auto; min-height: 300px; background: #081121; padding: 18px; }
+    .diagram-canvas { transform-origin: 0 0; transition: transform .16s ease; width: max-content; }
+    .flow-svg { width: 1400px; max-width: none; height: auto; display: block; }
+    .take-note { border-left: 1px solid var(--line); background: #101a2c; padding: 16px; color: #dce8ff; font-size: 13px; }
+    .take-note strong { color: var(--warn); display: block; margin-bottom: 8px; }
+    .take-note ul { margin: 0; padding-left: 18px; }
+    .svg-title { fill: #f3f7ff; font-size: 22px; font-weight: 760; }
+    .svg-note { fill: #cdd8ea; font-size: 15px; }
+    .lane rect { fill: #0e1729; stroke: #27344f; }
+    .lane text { fill: #9fb0c7; font-size: 16px; font-weight: 700; }
+    .node rect { fill: #182844; stroke: #8ab4ff; stroke-width: 1.4; }
+    .node.warn rect { stroke: #ffd166; }
+    .node.accent rect { stroke: #63e6be; }
+    .node.danger rect { stroke: #ff7b7b; fill: #351b24; }
+    .node text { fill: #f3f7ff; font-size: 16px; text-anchor: middle; dominant-baseline: middle; font-weight: 700; }
+    .gateway polygon { fill: #182844; stroke: #ffd166; stroke-width: 1.4; }
+    .gateway text { fill: #f8e7a1; font-size: 14px; text-anchor: middle; dominant-baseline: middle; font-weight: 800; }
+    .arrow { fill: none; stroke: #8ab4ff; stroke-width: 2; }
+    .arrow.green { stroke: #63e6be; }
+    .arrow.yellow { stroke: #ffd166; }
+    .arrow.red { stroke: #ff7b7b; }
+    @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } .toc { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } main { padding: 24px 16px 52px; } .diagram-layout { grid-template-columns: 1fr; } .take-note { border-left: 0; border-top: 1px solid var(--line); } h1 { font-size: 28px; } h2 { font-size: 22px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="toc" aria-label="Mục lục">
+      <p class="toc-title">UC-TSA-01 Spec</p>
+      <p class="toc-subtitle">Technical Support Agent — nhân viên tự khắc phục lỗi máy tính, chuyển cấp HR khi cần & tích lũy lịch sử sự cố</p>
+      <a class="level-1" href="#uc-tsa">UC-TSA-01 — Technical Support Agent</a>
+      <a class="level-2" href="#version-control">Version Control</a>
+      <a class="level-2" href="#sec-1">1. Thông tin chung</a>
+      <a class="level-2" href="#sec-2">2. Ngoài phạm vi (Out of scope)</a>
+      <a class="level-2" href="#sec-3">3. Stakeholders &amp; Actor</a>
+      <a class="level-3" href="#sec-3-1">3.1 Stakeholders</a>
+      <a class="level-3" href="#sec-3-2">3.2 Hệ thống / Công cụ tương tác</a>
+      <a class="level-2" href="#sec-4">4. Pain Points</a>
+      <a class="level-2" href="#sec-5">5. Giả định &amp; Phụ thuộc</a>
+      <a class="level-3" href="#sec-5-1">5.1 Giả định</a>
+      <a class="level-3" href="#sec-5-2">5.2 Phụ thuộc</a>
+      <a class="level-2" href="#sec-6">6. Workflow</a>
+      <a class="level-3" href="#sec-6-1">6.1 As-Is (Hiện trạng)</a>
+      <a class="level-3" href="#sec-6-2">6.2 To-Be</a>
+      <a class="level-3" href="#sec-6-3">6.3 So sánh As-Is vs To-Be</a>
+      <a class="level-2" href="#sec-7">7. Quy trình xử lý của Agent</a>
+      <a class="level-2" href="#sec-8">8. Thông số đầu vào &amp; Nguồn dữ liệu</a>
+      <a class="level-3" href="#sec-8-3">8.3 Cấu trúc kho lịch sử</a>
+      <a class="level-2" href="#sec-9">9. Business Rules</a>
+      <a class="level-3" href="#sec-9-1">9.1 Tác vụ cần quyền</a>
+      <a class="level-2" href="#sec-10">10. Validation &amp; Constraints</a>
+      <a class="level-2" href="#sec-11">11. UI/UX</a>
+      <a class="level-2" href="#sec-12">12. Requirements</a>
+      <a class="level-3" href="#sec-12-1">12.1 Functional Requirements</a>
+      <a class="level-3" href="#sec-12-2">12.2 Non-functional Requirements</a>
+      <a class="level-2" href="#sec-13">13. Acceptable Criteria</a>
+      <a class="level-2" href="#sec-14">14. Phụ lục — Glossary</a>
+    </nav>
+    <main>
+      <article class="doc">
+        <h1 id="uc-tsa">UC-TSA-01 — Technical Support Agent</h1>
+        <blockquote><strong>Template version:</strong> 1.1 | <strong>Spec version:</strong> 0.3 | <strong>Ngày cập nhật:</strong> 2026-07-02 | <strong>Đối tượng đọc:</strong> BA / PM / Dev lead</blockquote>
+
+        <h2 id="version-control">Version Control</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Phiên bản</th><th>Ngày</th><th>Tác giả</th><th>Thay đổi</th></tr></thead>
+          <tbody>
+            <tr><td>0.1</td><td>2026-06-29</td><td>AIQ</td><td>Bản sườn đầu tiên, dựng từ UC-SOP-01-Summary</td></tr>
+            <tr><td>0.2</td><td>2026-07-01</td><td>AIQ</td><td>Đổi mô hình tri thức: bỏ SOP PDF, Agent tra cứu <strong>lịch sử sự cố + Internet</strong>. Thêm: báo lỗi có cấu trúc, phân loại phát hiện chuyển cấp sớm (tác vụ cần quyền), quy tắc 3 vòng, chuyển cấp qua <strong>ticket gửi HR trên MS Teams (tài khoản dịch vụ)</strong>, ghi lịch sử sau khi khắc phục, <strong>RBAC + dashboard phân tích cho HR</strong></td></tr>
+            <tr><td>0.3</td><td>2026-07-02</td><td>AIQ</td><td>Làm rõ định nghĩa <strong>1 vòng = 1 giải pháp hoàn chỉnh</strong> (BR-4, §6.2, §7). Bổ sung cơ chế đóng ca escalate: <strong>HR thông báo cho nhân viên</strong> trước khi nhân viên quay lại điền form (OOS-3, §6.2 bước 6c, §7 Hướng B, §11.6). Cập nhật sơ đồ SVG và pre block nhất quán.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-1">1. Thông tin chung</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Mục</th><th>Nội dung</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mã Use Case</strong></td><td>UC-TSA-01</td></tr>
+            <tr><td><strong>Tên Use Case</strong></td><td>Technical Support Agent</td></tr>
+            <tr><td><strong>Phiên bản / Ngày</strong></td><td>0.3 / 2026-07-02</td></tr>
+            <tr><td><strong>Mục đích</strong></td><td>Giúp nhân viên NOIS tự khắc phục lỗi máy tính ngay trên <strong>cổng chat web nội bộ</strong>, thay vì phải liên lạc HR cho mọi lỗi. Agent dựa vào <strong>lịch sử sự cố và Internet</strong> để hướng dẫn, chỉ chuyển việc lên HR khi lỗi cần quyền quản trị hoặc sau 3 vòng vẫn chưa xử lý xong. Ngoài ra, Agent cung cấp cho HR báo cáo phân tích tổng hợp về các sự cố.</td></tr>
+            <tr><td><strong>Phạm vi</strong></td><td>Một Agent chạy trên <strong>cổng chat web nội bộ</strong>, trò chuyện 1:1 với người dùng, phân quyền theo vai trò (<strong>RBAC</strong>) cho 2 nhóm: Nhân viên và HR.<br>Nguồn tri thức là kho lịch sử sự cố nội bộ, bổ sung bằng tra cứu Internet (hiện chưa có tài liệu SOP).<br>Khi chuyển cấp, Agent gửi <strong>ticket</strong> cho HR bằng tin nhắn <strong>MS Teams</strong> từ một <strong>tài khoản dịch vụ</strong>.</td></tr>
+            <tr><td><strong>Tóm tắt</strong></td><td>Nhân viên báo lỗi có cấu trúc trên cổng chat web → Agent phân loại (kiểm tra ngay lỗi có cần quyền/chuyển cấp không) → tra cứu lịch sử + Internet → hướng dẫn từng bước (tối đa 3 vòng) → nếu cần quyền hoặc quá 3 vòng: tổng hợp ticket gửi HR qua MS Teams → khắc phục xong thì ghi vào lịch sử sự cố. HR có thể trò chuyện hỏi tổng hợp → Agent tạo dashboard + bản tóm tắt phân tích.</td></tr>
+            <tr><td><strong>Mô tả vấn đề</strong></td><td>HR <strong>không có tài liệu SOP</strong> hướng dẫn sửa chữa; mọi lỗi dù ngoài chuyên môn đều dồn về HR; chuyển cấp thiếu ngữ cảnh; chưa có kho lịch sử sự cố để tra cứu, học lại và phân tích xu hướng.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-2">2. Ngoài phạm vi (Out of scope)</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Hạng mục không nằm trong UC</th><th>Lý do / Ghi chú</th></tr></thead>
+          <tbody>
+            <tr><td>OOS-1</td><td>Tự thực thi sửa lỗi (điều khiển từ xa, chạy mã lệnh, đổi cấu hình máy, thao tác cần quyền quản trị)</td><td>Agent chỉ hướng dẫn/chuyển cấp, không tác động hệ thống</td></tr>
+            <tr><td>OOS-2</td><td>Trả lời câu hỏi ngoài kỹ thuật (chính sách HR, nghỉ phép…)</td><td>Thuộc PolicyBot — chỉ gợi ý chuyển tiếp</td></tr>
+            <tr><td>OOS-3</td><td>Tự động bám tiến độ HR xử lý ticket (trạng thái real-time, tự đóng ticket)</td><td>v1 không theo dõi phía HR; ca escalate được ghi lịch sử khi <strong>HR thông báo cho nhân viên</strong> xử lý xong → nhân viên quay lại điền <strong>form đóng ca</strong> (xem §6.2, §11.6)</td></tr>
+            <tr><td>OOS-4</td><td>Hoạt động ngoài trò chuyện 1:1 (kênh nhóm, nhiều người)</td><td>v1 chỉ trò chuyện 1:1 giữa nhân viên và Agent trên cổng web</td></tr>
+            <tr><td>OOS-5</td><td>Agent tự cấp/thu quyền, tạo tài khoản, cài phần mềm</td><td>Đây là các tác vụ cần quyền → luôn chuyển cấp cho HR/IT</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-3">3. Stakeholders &amp; Actor</h2>
+        <h3 id="sec-3-1">3.1 Stakeholders</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Vai trò</th><th>Trách nhiệm</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Primary Actor</strong></td><td>Nhân viên NOIS — báo lỗi có cấu trúc trên cổng chat web, làm theo hướng dẫn</td></tr>
+            <tr><td><strong>HR</strong></td><td>Nhận ticket chuyển cấp qua MS Teams; điều phối/xử lý các tác vụ cần quyền &amp; liên hệ NCC/IT; trò chuyện hỏi tổng hợp sự cố (dashboard)</td></tr>
+            <tr><td><strong>IT / NCC</strong></td><td>Xử lý lỗi phần cứng và các tác vụ cần quyền được chuyển cấp (cài đặt, đổi cấu hình, thay linh kiện)</td></tr>
+            <tr><td><strong>Đội ngũ phát triển</strong></td><td>AIQ — xây dựng &amp; vận hành Agent</td></tr>
+            <tr><td><strong>Quản trị hệ thống</strong></td><td>IT Admin — triển khai cổng web &amp; Agent, quản lý tài khoản dịch vụ Teams, kho lịch sử &amp; cấu hình RBAC</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3 id="sec-3-2">3.2 Hệ thống / Công cụ tương tác</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Công cụ</th><th>Mục đích</th><th>Vai trò</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cổng chat web nội bộ</strong></td><td>Kênh trò chuyện 1:1 nhân viên ↔ Agent (báo lỗi, hướng dẫn); HR truy vấn dashboard</td><td>Sản phẩm chính (giao diện)</td></tr>
+            <tr><td><strong>MS Teams (tài khoản dịch vụ)</strong></td><td>Danh tính Agent gửi ticket chuyển cấp tới HR</td><td>Kênh chuyển cấp</td></tr>
+            <tr><td><strong>Kho lịch sử sự cố (Incident History DB)</strong></td><td>Lưu &amp; tra cứu sự cố đã xử lý; nguồn cho dashboard</td><td>Nguồn tri thức nội bộ + phân tích</td></tr>
+            <tr><td><strong>Internet / tra cứu web</strong></td><td>Bổ sung hướng dẫn khi lịch sử chưa đủ</td><td>Nguồn tri thức ngoài</td></tr>
+            <tr><td><strong>LLM</strong></td><td>Hiểu mô tả lỗi, phân loại, tra cứu, soạn hướng dẫn/ticket, phân tích</td><td>Lõi xử lý</td></tr>
+            <tr><td><strong>Dashboard / phân tích</strong></td><td>Trực quan hoá &amp; tóm tắt dữ liệu sự cố cho HR</td><td>Đầu ra phân tích</td></tr>
+            <tr><td><strong>RBAC / định danh</strong></td><td>Xác định vai trò người dùng (Nhân viên / HR) để phân quyền</td><td>Kiểm soát truy cập</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-4">4. Pain Points</h2>
+        <blockquote><strong>Bối cảnh:</strong> Nhân viên NOIS gặp lỗi máy tính tự xoay xở qua Google / hỏi đồng nghiệp / hỏi HR; HR không có tài liệu SOP; không có kho lịch sử sự cố.</blockquote>
+
+        <h3>PP1 — Không có hướng dẫn chính thống theo cấu hình NOIS</h3>
+        <ul>
+          <li><strong>Vấn đề:</strong> Tra Google ra nhiều kết quả, không biết cái nào đúng cho máy NOIS.</li>
+          <li><strong>Tác động:</strong> Mất 10–30 phút mà không chắc giải pháp, dễ làm sai.</li>
+          <li><strong>Bị ảnh hưởng:</strong> Nhân viên.</li>
+        </ul>
+        <h3>PP2 — HR không có SOP/tài liệu để hướng dẫn</h3>
+        <ul>
+          <li><strong>Vấn đề:</strong> Khi được hỏi, HR cũng không có tài liệu chuẩn nên phải tự xoay hoặc hỏi lại NCC/IT.</li>
+          <li><strong>Tác động:</strong> Chậm, phụ thuộc kinh nghiệm cá nhân, không nhất quán.</li>
+          <li><strong>Bị ảnh hưởng:</strong> HR, nhân viên.</li>
+        </ul>
+        <h3>PP3 — HR là đầu mối nhận mọi câu hỏi dù ngoài chuyên môn</h3>
+        <ul>
+          <li><strong>Vấn đề:</strong> Mọi lỗi nhỏ đều qua HR; HR không rành kỹ thuật.</li>
+          <li><strong>Tác động:</strong> HR bị phân tâm; nhân viên chờ lâu cho lỗi tự sửa được trong ít phút.</li>
+          <li><strong>Bị ảnh hưởng:</strong> HR, nhân viên.</li>
+        </ul>
+        <h3>PP4 — Chuyển cấp không có ngữ cảnh</h3>
+        <ul>
+          <li><strong>Vấn đề:</strong> Người nhận phải hỏi lại từ đầu (máy gì, lỗi gì, đã thử gì).</li>
+          <li><strong>Tác động:</strong> Mất thêm thời gian cả hai bên.</li>
+          <li><strong>Bị ảnh hưởng:</strong> HR, IT/NCC, nhân viên.</li>
+        </ul>
+        <h3>PP5 — Không có kho lịch sử sự cố để học lại &amp; phân tích</h3>
+        <ul>
+          <li><strong>Vấn đề:</strong> Mỗi lần xử lý xong không lưu lại; lỗi lặp lại vẫn phải làm lại từ đầu; HR không có bức tranh tổng hợp.</li>
+          <li><strong>Tác động:</strong> Không tích lũy tri thức, không phát hiện được lỗi/thiết bị hay hỏng.</li>
+          <li><strong>Bị ảnh hưởng:</strong> HR, IT, nhân viên.</li>
+        </ul>
+
+        <h2 id="sec-5">5. Giả định &amp; Phụ thuộc</h2>
+        <h3 id="sec-5-1">5.1 Giả định (Assumptions)</h3>
+        <blockquote>Những điều dự án mặc định là đúng để hệ thống chạy được.</blockquote>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Giả định</th><th>Hệ quả nếu sai</th></tr></thead>
+          <tbody>
+            <tr><td>A-1</td><td>Kho lịch sử sự cố sẽ dày dần theo thời gian, đủ để tra cứu</td><td>Thời gian đầu chủ yếu dựa vào Internet nên gợi ý kém chính xác hơn</td></tr>
+            <tr><td>A-2</td><td>NOIS cho phép Agent tra cứu Internet (sau khi đã ẩn danh dữ liệu)</td><td>Mất nguồn tra cứu phụ, chỉ còn dựa vào lịch sử nội bộ</td></tr>
+            <tr><td>A-3</td><td>Nhân viên chịu vào cổng chat web để báo lỗi (thay vì hỏi HR như cũ)</td><td>Ít người dùng, hệ thống không phát huy tác dụng</td></tr>
+            <tr><td>A-4</td><td>NOIS có sẵn tài khoản Teams chuyên dụng để nhận ticket</td><td>Không gửi được ticket, luồng chuyển cấp không chạy</td></tr>
+            <tr><td>A-5</td><td>Hệ thống biết được ai là Nhân viên, ai là HR (để phân quyền)</td><td>Không chặn được người không có quyền xem dashboard</td></tr>
+          </tbody>
+        </table></div>
+        <h3 id="sec-5-2">5.2 Phụ thuộc (Dependencies)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Cần có</th><th>Bên chịu trách nhiệm</th></tr></thead>
+          <tbody>
+            <tr><td>D-1</td><td>Kho lưu lịch sử sự cố và thống nhất các trường dữ liệu cần lưu</td><td>AIQ</td></tr>
+            <tr><td>D-2</td><td>Mô hình hạ tầng</td><td>AIQ</td></tr>
+            <tr><td>D-3</td><td>Tài khoản Teams chuyên dụng để gửi và nhận ticket</td><td>HR Team</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-6">6. Workflow</h2>
+
+        <div class="diagram-card" id="tobe-card">
+          <div class="diagram-head">
+            <div>
+              <h4>Workflow tổng quan (To-Be)</h4>
+              <p>Báo lỗi trên cổng chat web → phân loại &amp; kiểm tra cần quyền → tra cứu + hướng dẫn ≤3 vòng → ghi lịch sử, hoặc chuyển cấp ticket cho HR qua MS Teams.</p>
+            </div>
+            <div class="zoom-controls" aria-label="Điều khiển zoom sơ đồ">
+              <button type="button" data-zoom-out="tobe-diagram" title="Thu nhỏ">−</button>
+              <button type="button" data-zoom-reset="tobe-diagram" title="Về mặc định">100%</button>
+              <button type="button" data-zoom-in="tobe-diagram" title="Phóng to">+</button>
+            </div>
+          </div>
+          <div class="diagram-layout">
+            <div class="diagram-viewport" data-diagram="tobe-diagram">
+              <div class="diagram-canvas" id="tobe-diagram">
+                <svg class="flow-svg" viewBox="0 0 1500 480" role="img" aria-label="Sơ đồ To-Be Technical Support Agent">
+                  <defs>
+                    <marker id="arrow-tobe" markerWidth="11" markerHeight="11" refX="9" refY="3.2" orient="auto"><path d="M0,0 L0,6.4 L9.5,3.2 z" fill="#63e6be"/></marker>
+                    <marker id="arrow-tobe-y" markerWidth="11" markerHeight="11" refX="9" refY="3.2" orient="auto"><path d="M0,0 L0,6.4 L9.5,3.2 z" fill="#ffd166"/></marker>
+                  </defs>
+                  <text x="24" y="34" class="svg-title">To-Be: báo lỗi → phân loại → tra cứu / hướng dẫn ≤3 vòng → ghi lịch sử hoặc chuyển cấp</text>
+
+                  <!-- Làn A: pipeline chính -->
+                  <g class="lane"><rect x="20" y="54" width="1460" height="120" rx="10"/><text x="40" y="80">Nhân viên &amp; Agent</text></g>
+                  <g class="node"><rect x="40" y="100" width="184" height="50" rx="8"/><text x="132" y="125">Báo lỗi (cổng chat web)</text></g>
+                  <g class="node accent"><rect x="258" y="100" width="150" height="50" rx="8"/><text x="333" y="125">Bổ sung thông tin</text></g>
+                  <g class="node accent"><rect x="442" y="100" width="218" height="50" rx="8"/><text x="551" y="125">Phân loại + kiểm tra quyền</text></g>
+                  <g class="gateway"><polygon points="748,88 812,125 748,162 684,125"/><text x="748" y="125">Cần quyền?</text></g>
+                  <g class="node accent"><rect x="856" y="100" width="210" height="50" rx="8"/><text x="961" y="125">Tra cứu (lịch sử + Internet)</text></g>
+                  <g class="node accent"><rect x="1098" y="100" width="182" height="50" rx="8"/><text x="1189" y="125">Hướng dẫn ≤3 vòng</text></g>
+                  <g class="gateway"><polygon points="1382,88 1444,125 1382,162 1320,125"/><text x="1382" y="125">Xong?</text></g>
+
+                  <path class="arrow green" d="M224 125 H258" marker-end="url(#arrow-tobe)"/>
+                  <path class="arrow green" d="M408 125 H442" marker-end="url(#arrow-tobe)"/>
+                  <path class="arrow green" d="M660 125 H684" marker-end="url(#arrow-tobe)"/>
+                  <path class="arrow green" d="M812 125 H856" marker-end="url(#arrow-tobe)"/>
+                  <text x="820" y="115" class="svg-note" style="fill:#63e6be">Không</text>
+                  <path class="arrow green" d="M1066 125 H1098" marker-end="url(#arrow-tobe)"/>
+                  <path class="arrow green" d="M1280 125 H1320" marker-end="url(#arrow-tobe)"/>
+
+                  <!-- Làn B: kết quả -->
+                  <g class="lane"><rect x="20" y="200" width="1460" height="150" rx="10"/><text x="40" y="226">Kết quả</text></g>
+                  <g class="node warn"><rect x="540" y="272" width="340" height="52" rx="8"/><text x="710" y="298">Chuyển cấp: ticket → HR (MS Teams)</text></g>
+                  <g class="node accent"><rect x="1180" y="272" width="270" height="52" rx="8"/><text x="1315" y="298">Ghi lịch sử sự cố</text></g>
+
+                  <path class="arrow yellow" d="M748 162 V272" marker-end="url(#arrow-tobe-y)"/>
+                  <text x="758" y="222" class="svg-note" style="fill:#ffd166">Cần quyền / nghiêm trọng</text>
+                  <path class="arrow green" d="M1382 162 V272" marker-end="url(#arrow-tobe)"/>
+                  <text x="1392" y="222" class="svg-note" style="fill:#63e6be">Xong</text>
+                  <path class="arrow yellow" d="M1444 125 H1474 V244 H860 V272" marker-end="url(#arrow-tobe-y)"/>
+                  <text x="980" y="236" class="svg-note" style="fill:#ffd166">Chưa xong / quá 3 vòng</text>
+                  <path class="arrow green" d="M880 298 H1180" marker-end="url(#arrow-tobe)"/>
+                  <text x="905" y="290" class="svg-note" style="fill:#63e6be">HR/IT xong → HR notify nhân viên → điền form đóng ca</text>
+
+                  <!-- Làn C: HR phân tích (độc lập) -->
+                  <g class="lane"><rect x="20" y="378" width="1460" height="82" rx="10"/><text x="40" y="402">HR — phân tích (RBAC · luồng độc lập)</text></g>
+                  <g class="node"><rect x="40" y="410" width="260" height="44" rx="8"/><text x="170" y="432">HR hỏi tổng hợp sự cố</text></g>
+                  <g class="node accent"><rect x="332" y="410" width="330" height="44" rx="8"/><text x="497" y="432">Dashboard + bản tóm tắt phân tích</text></g>
+                  <path class="arrow green" d="M300 432 H332" marker-end="url(#arrow-tobe)"/>
+                </svg>
+              </div>
+            </div>
+            <aside class="take-note">
+              <strong>Take note</strong>
+              <ul>
+                <li>Báo lỗi <strong>có cấu trúc</strong> (5 trường) ngay từ đầu.</li>
+                <li><strong>Chuyển cấp sớm</strong> nếu tác vụ cần quyền / nghiêm trọng — không hướng dẫn tự làm.</li>
+                <li>Nguồn hướng dẫn: <strong>kho lịch sử sự cố + Internet</strong>, có nêu nguồn.</li>
+                <li>Hướng dẫn <strong>tối đa 3 vòng</strong>; quá ngưỡng → ticket HR.</li>
+                <li>Khắc phục xong → <strong>ghi lịch sử</strong>; HR có <strong>dashboard</strong> theo RBAC.</li>
+                <li>Ca escalate: HR/IT xử lý xong → nhân viên điền <strong>form đóng ca</strong> → cũng ghi lịch sử.</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <h3 id="sec-6-1">6.1 As-Is (Hiện trạng)</h3>
+        <p><strong>Kích hoạt:</strong> Máy tính phát sinh lỗi.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bước</th><th>Tên bước</th><th>Actor</th><th>Mô tả</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Tự xoay xở</td><td>Nhân viên</td><td>Tra Google / hỏi đồng nghiệp</td></tr>
+            <tr><td>2</td><td>Hỏi HR</td><td>Nhân viên</td><td>Hỏi HR khi không tự giải quyết</td></tr>
+            <tr><td>3</td><td>HR tự xoay / hỏi NCC-IT</td><td>HR</td><td>Không có SOP nên tự phán đoán hoặc hỏi lại NCC/IT</td></tr>
+            <tr><td>4</td><td>Chuyển cấp</td><td>HR</td><td>Phần cứng → NCC (1–3 ngày); phần mềm/quyền → IT (vài giờ–1 ngày); không lưu lại lịch sử</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3 id="sec-6-2">6.2 To-Be (Khi áp dụng Technical Support Agent)</h3>
+        <p><strong>Kích hoạt:</strong> Nhân viên mở cổng chat web báo lỗi.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bước</th><th>Tên bước</th><th>Actor</th><th>Mô tả</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Thông báo lỗi gặp phải kèm thông tin</td><td>Nhân viên</td><td>Loại lỗi (phần cứng/phần mềm); nếu phần cứng → yêu cầu mã thiết bị; thời điểm xảy ra; triệu chứng; mức độ khẩn cấp</td></tr>
+            <tr><td>2</td><td>Bổ sung thông tin</td><td>Agent</td><td>Hỏi thêm nếu thiếu trường bắt buộc</td></tr>
+            <tr><td>3</td><td>Phân loại + kiểm tra chuyển cấp sớm</td><td>Agent</td><td>Xác định: (a) lỗi có <strong>cần quyền</strong> không (cài Windows, thay đổi phần cứng, đổi cấu hình hệ thống… → xem §9.1); (b) mức khẩn cấp/an toàn. Nếu cần quyền hoặc nghiêm trọng → <strong>chuyển cấp ngay</strong> (nhảy tới bước 6b)</td></tr>
+            <tr><td>4</td><td>Tra cứu</td><td>Agent</td><td>Tra kho lịch sử sự cố tương tự trước, bổ sung bằng Internet; nêu nguồn</td></tr>
+            <tr><td>5</td><td>Hướng dẫn từng bước</td><td>Agent</td><td>Trình bày từng bước, xác nhận kết quả; lặp <strong>tối đa 3 vòng</strong> (1 vòng = 1 giải pháp hoàn chỉnh)</td></tr>
+            <tr><td>6a</td><td>Giải quyết xong</td><td>Agent</td><td>Ghi sự cố vào lịch sử (triệu chứng, giải pháp, kết quả)</td></tr>
+            <tr><td>6b</td><td>Chuyển cấp</td><td>Agent</td><td>Nếu cần quyền hoặc quá 3 vòng chưa xong → tổng hợp <strong>ticket</strong> gồm thông tin và gợi ý xử lý hành động → gửi HR qua tài khoản dịch vụ Teams</td></tr>
+            <tr><td>6c</td><td>Đóng ca escalate &amp; ghi lịch sử</td><td>HR → Nhân viên</td><td>Sau khi HR/IT xử lý xong, <strong>HR thông báo cho nhân viên</strong> (qua MS Teams hoặc trực tiếp) biết vấn đề đã được xử lý → Nhân viên quay lại cổng chat web thông báo cho Agent "đã xử lý" → Agent cùng người dùng điền <strong>form đóng ca</strong> (cách xử lý, kết quả) → ghi vào lịch sử sự cố</td></tr>
+            <tr><td>7</td><td>Truy vấn tổng hợp (RBAC)</td><td>HR</td><td><em>(Luồng phụ, độc lập)</em> HR trò chuyện hỏi tổng hợp dữ liệu sự cố → Agent tạo dashboard + bản tóm tắt phân tích</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3 id="sec-6-3">6.3 So sánh As-Is vs To-Be</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Hoạt động</th><th>As-Is</th><th>To-Be</th></tr></thead>
+          <tbody>
+            <tr><td>Nơi truy cập</td><td>Google / đồng nghiệp / hỏi HR</td><td>Cổng chat web nội bộ (1:1 với Agent)</td></tr>
+            <tr><td>Nguồn hướng dẫn</td><td>Không có; tự phán đoán</td><td>Kho lịch sử sự cố + tra cứu Internet</td></tr>
+            <tr><td>Thời gian nhận hướng dẫn</td><td>10–30 phút hoặc lâu hơn</td><td>Dưới 1 phút</td></tr>
+            <tr><td>Phát hiện lỗi cần quyền</td><td>Sau khi mất công thử</td><td>Ngay ở bước phân loại → chuyển cấp sớm</td></tr>
+            <tr><td>Chuyển cấp có ngữ cảnh</td><td>HR chuyển tiếp thủ công, hỏi lại</td><td>Ticket tổng hợp sẵn gửi qua MS Teams</td></tr>
+            <tr><td>Lịch sử &amp; phân tích</td><td>Không lưu</td><td>Ghi mọi ca đã xử lý + dashboard cho HR</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-7">7. Quy trình xử lý của Agent</h2>
+        <ol>
+          <li><strong>Nhận báo lỗi có cấu trúc.</strong> Loại lỗi; mã thiết bị (nếu phần cứng); thời điểm; triệu chứng; mức khẩn cấp.</li>
+          <li><strong>Bổ sung.</strong> Hỏi thêm nếu thiếu trường bắt buộc — tối đa 1 lượt.</li>
+          <li><strong>Phân loại + kiểm tra chuyển cấp sớm.</strong> Có cần quyền không? Có phần cứng vật lý không? Mức khẩn cấp? → nếu cần quyền / nghiêm trọng → chuyển cấp ngay.</li>
+          <li><strong>Tra cứu.</strong> Ưu tiên kho lịch sử sự cố tương tự; bổ sung bằng Internet; luôn nêu nguồn (mã bản ghi / URL).</li>
+          <li><strong>Hướng dẫn từng bước (tối đa 3 vòng).</strong> Xác nhận kết quả sau mỗi bước.</li>
+          <li><strong>Kết thúc theo 1 trong 3 hướng</strong> (tuỳ kết quả xử lý ca này):
+            <ul>
+              <li><strong>Hướng A — Tự xử lý xong:</strong> nhân viên làm theo hướng dẫn và hết lỗi → Agent ghi ca vào lịch sử sự cố (triệu chứng, giải pháp, kết quả). Kết thúc.</li>
+              <li><strong>Hướng B — Phải chuyển cấp lên HR:</strong> áp dụng khi lỗi cần quyền quản trị, HOẶC đã hướng dẫn quá 3 vòng (mỗi vòng = 1 giải pháp hoàn chỉnh) vẫn chưa xong, HOẶC không tìm ra cách trong cả kho lịch sử lẫn Internet, HOẶC sự cố được nhận diện là cần sự hỗ trợ từ bên thứ 3 → Agent gom thông tin thành ticket và gửi HR qua tài khoản dịch vụ Teams kèm gợi ý xử lý hành động. Sau khi HR/IT xử lý xong, <strong>HR thông báo cho nhân viên</strong> biết vấn đề đã được xử lý → Nhân viên quay lại thông báo với Agent "đã xử lý" và điền form đóng ca → ghi ca vào lịch sử sự cố.</li>
+              <li><strong>Hướng C — Ngoài phạm vi:</strong> câu hỏi không phải lỗi kỹ thuật (vd chính sách, nghỉ phép) → Agent báo là ngoài phạm vi và gợi ý chuyển sang PolicyBot. Kết thúc.</li>
+            </ul>
+          </li>
+          <li><strong>Truy vấn tổng hợp (luồng phụ, chỉ vai trò HR).</strong> Tạo dashboard + bản tóm tắt phân tích từ kho lịch sử.</li>
+        </ol>
+
+        <div class="diagram-card" id="loop-card">
+          <div class="diagram-head">
+            <div>
+              <h4>Vòng hướng dẫn (tối đa 3 vòng)</h4>
+              <p>Mỗi lỗi tự xử lý được hướng dẫn theo vòng; xong thì ghi lịch sử, quá 3 vòng chưa xong thì chuyển cấp ticket cho HR.</p>
+            </div>
+            <div class="zoom-controls" aria-label="Điều khiển zoom sơ đồ">
+              <button type="button" data-zoom-out="loop-diagram" title="Thu nhỏ">−</button>
+              <button type="button" data-zoom-reset="loop-diagram" title="Về mặc định">100%</button>
+              <button type="button" data-zoom-in="loop-diagram" title="Phóng to">+</button>
+            </div>
+          </div>
+          <div class="diagram-layout">
+            <div class="diagram-viewport" data-diagram="loop-diagram">
+              <div class="diagram-canvas" id="loop-diagram">
+                <svg class="flow-svg" viewBox="0 0 1120 440" role="img" aria-label="Sơ đồ vòng hướng dẫn tối đa 3 vòng">
+                  <defs>
+                    <marker id="arrow-loop" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63e6be"/></marker>
+                    <marker id="arrow-loop-y" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#ffd166"/></marker>
+                  </defs>
+                  <text x="24" y="34" class="svg-title">Vòng hướng dẫn — tối đa 3 vòng trước khi chuyển cấp</text>
+
+                  <g class="node accent"><rect x="380" y="56" width="360" height="44" rx="8"/><text x="560" y="78">Agent hướng dẫn 1 giải pháp</text></g>
+                  <g class="node"><rect x="380" y="124" width="360" height="44" rx="8"/><text x="560" y="146">Nhân viên thực hiện &amp; phản hồi</text></g>
+                  <g class="node"><rect x="380" y="192" width="360" height="44" rx="8"/><text x="560" y="214">Agent xác nhận kết quả</text></g>
+                  <g class="gateway"><polygon points="500,290 560,256 620,290 560,324"/><text x="560" y="290">Xong?</text></g>
+                  <g class="node accent"><rect x="780" y="268" width="300" height="44" rx="8"/><text x="930" y="290">Ghi lịch sử sự cố</text></g>
+                  <g class="node warn"><rect x="780" y="350" width="300" height="44" rx="8"/><text x="930" y="372">Chuyển cấp: ticket HR (MS Teams)</text></g>
+
+                  <path class="arrow green" d="M560 100 V124" marker-end="url(#arrow-loop)"/>
+                  <path class="arrow green" d="M560 168 V192" marker-end="url(#arrow-loop)"/>
+                  <path class="arrow green" d="M560 236 V256" marker-end="url(#arrow-loop)"/>
+                  <path class="arrow green" d="M620 290 H780" marker-end="url(#arrow-loop)"/>
+                  <text x="648" y="282" class="svg-note" style="fill:#63e6be">↳ Xong</text>
+
+                  <path class="arrow yellow" d="M500 290 H150 V78 H380" marker-end="url(#arrow-loop-y)"/>
+                  <text x="150" y="205" class="svg-note" style="fill:#ffd166">↺ Chưa xong — lặp giải pháp</text>
+                  <text x="150" y="224" class="svg-note" style="fill:#ffd166">(tối đa 3 vòng)</text>
+
+                  <path class="arrow yellow" d="M560 324 V372 H780" marker-end="url(#arrow-loop-y)"/>
+                  <text x="590" y="344" class="svg-note" style="fill:#ffd166">Quá 3 vòng → chuyển cấp</text>
+
+                  <text x="24" y="426" class="svg-note">Mỗi lỗi tự xử lý được hướng dẫn tối đa 3 vòng. Xong → ghi vào lịch sử sự cố. Sau 3 vòng chưa xong → tổng hợp ticket chuyển cấp cho HR qua MS Teams.</text>
+                </svg>
+              </div>
+            </div>
+            <aside class="take-note">
+              <strong>Take note</strong>
+              <ul>
+                <li>Hướng dẫn theo <strong>từng bước có xác nhận</strong>.</li>
+                <li>Chưa xong → <strong>lặp lại</strong>, tối đa <strong>3 vòng</strong>.</li>
+                <li>Xong → <strong>ghi lịch sử sự cố</strong> (triệu chứng, giải pháp, kết quả).</li>
+                <li>Quá 3 vòng → <strong>ticket chuyển cấp HR</strong> kèm các bước đã thử.</li>
+                <li>HR/IT xử lý xong → nhân viên điền <strong>form đóng ca</strong> → ghi lịch sử.</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <pre>   Báo lỗi có cấu trúc (cổng chat web)
+        │
+   Bổ sung ──&gt; Phân loại + kiểm tra cần-quyền
+        │
+   ┌────┴───────────────────────────────┐
+   ├─ Cần quyền / nghiêm trọng ─────────&gt; Ticket HR (MS Teams)   ← chuyển cấp sớm
+   ├─ Tự xử lý được:
+   │     Tra cứu (lịch sử + Internet)
+   │         └─ Hướng dẫn ×≤3 vòng ─┬─ Xong ──&gt; Ghi lịch sử sự cố
+   │                                └─ Chưa xong ──&gt; Ticket HR (MS Teams)
+   └─ Ngoài phạm vi ────────────────────&gt; Gợi ý PolicyBot
+
+   Ticket HR (MS Teams) ──&gt; HR/IT xử lý xong ──&gt; HR notify nhân viên ──&gt; Nhân viên điền form đóng ca ──&gt; Ghi lịch sử sự cố
+
+   [Vai trò HR] Hỏi tổng hợp ──&gt; Dashboard + bản tóm tắt phân tích</pre>
+
+        <h2 id="sec-8">8. Thông số đầu vào &amp; Nguồn dữ liệu</h2>
+        <h3>8.1 Cấu trúc báo lỗi (đầu vào từ nhân viên)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Trường</th><th>Mô tả</th><th>Bắt buộc?</th></tr></thead>
+          <tbody>
+            <tr><td>Loại lỗi</td><td>Phần cứng / phần mềm</td><td>Bắt buộc</td></tr>
+            <tr><td>Mã thiết bị</td><td>Chỉ khi là lỗi phần cứng</td><td>Bắt buộc nếu phần cứng</td></tr>
+            <tr><td>Thời điểm xảy ra</td><td>Khi nào bắt đầu gặp lỗi</td><td>Bắt buộc</td></tr>
+            <tr><td>Triệu chứng</td><td>Mô tả hiện tượng</td><td>Bắt buộc</td></tr>
+            <tr><td>Mức độ khẩn cấp</td><td>Thang mức (vd Thấp/Trung bình/Cao/Nghiêm trọng)</td><td>Bắt buộc</td></tr>
+          </tbody>
+        </table></div>
+        <h3>8.2 Nguồn dữ liệu hệ thống</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Nguồn</th><th>Mô tả</th><th>Bắt buộc?</th></tr></thead>
+          <tbody>
+            <tr><td>Kho lịch sử sự cố</td><td>Nguồn tra cứu chính + đầu vào dashboard</td><td>Bắt buộc</td></tr>
+            <tr><td>Internet / web</td><td>Nguồn tra cứu bổ sung</td><td>Bắt buộc</td></tr>
+            <tr><td>Tài khoản Teams</td><td>Kênh gửi ticket chuyển cấp</td><td>Bắt buộc</td></tr>
+            <tr><td>Nguồn định danh vai trò (RBAC)</td><td>Xác định Nhân viên / HR</td><td>Bắt buộc</td></tr>
+          </tbody>
+        </table></div>
+        <h3 id="sec-8-3">8.3 Cấu trúc kho lịch sử sự cố (template)</h3>
+        <blockquote>Mỗi ca đã xử lý (tự xử lý hoặc escalate) là 1 dòng. File mẫu kèm dữ liệu ví dụ + sheet định nghĩa cột: <a href="AIQ_UC-TSA-01_Lich-su-su-co_Template.xlsx">AIQ_UC-TSA-01_Lich-su-su-co_Template.xlsx</a>.</blockquote>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Cột</th><th>Ý nghĩa</th><th>Bắt buộc?</th></tr></thead>
+          <tbody>
+            <tr><td>Mã sự cố</td><td>Mã định danh duy nhất của ca (vd TSA-2026-0001)</td><td>Bắt buộc</td></tr>
+            <tr><td>Thời điểm báo lỗi</td><td>Lúc nhân viên gửi báo lỗi trên cổng chat web</td><td>Bắt buộc</td></tr>
+            <tr><td>Nhân viên báo lỗi</td><td>Người mở ca</td><td>Bắt buộc</td></tr>
+            <tr><td>Phòng ban</td><td>Phòng ban của nhân viên</td><td>Tuỳ chọn</td></tr>
+            <tr><td>Loại lỗi</td><td>Phần cứng / Phần mềm</td><td>Bắt buộc</td></tr>
+            <tr><td>Mã thiết bị</td><td>Chỉ khi là lỗi phần cứng</td><td>Bắt buộc nếu phần cứng</td></tr>
+            <tr><td>Thời điểm xảy ra lỗi</td><td>Khi nào bắt đầu gặp lỗi</td><td>Bắt buộc</td></tr>
+            <tr><td>Triệu chứng</td><td>Mô tả hiện tượng</td><td>Bắt buộc</td></tr>
+            <tr><td>Mức độ khẩn cấp</td><td>Thấp / Trung bình / Cao / Nghiêm trọng</td><td>Bắt buộc</td></tr>
+            <tr><td>Kết quả phân loại</td><td>Tự xử lý / Cần quyền → chuyển cấp / Phần cứng → chuyển cấp / Ngoài phạm vi</td><td>Bắt buộc</td></tr>
+            <tr><td>Cần quyền quản trị?</td><td>Có / Không (xem §9.1)</td><td>Bắt buộc</td></tr>
+            <tr><td>Nguồn tra cứu (mã bản ghi/URL)</td><td>Nguồn Agent dùng để hướng dẫn</td><td>Tuỳ (nếu có tra cứu)</td></tr>
+            <tr><td>Số vòng hướng dẫn</td><td>0–3</td><td>Bắt buộc</td></tr>
+            <tr><td>Cách xử lý / giải pháp</td><td>Các bước đã làm để khắc phục</td><td>Bắt buộc</td></tr>
+            <tr><td>Kết quả</td><td>Đã xử lý / Chuyển cấp HR</td><td>Bắt buộc</td></tr>
+            <tr><td>Có chuyển cấp?</td><td>Có / Không</td><td>Bắt buộc</td></tr>
+            <tr><td>Mã ticket</td><td>Mã ticket nếu chuyển cấp (vd TCK-1023)</td><td>Bắt buộc nếu chuyển cấp</td></tr>
+            <tr><td>Người xử lý</td><td>Agent / HR / IT / NCC</td><td>Bắt buộc</td></tr>
+            <tr><td>Thời điểm đóng ca</td><td>Lúc ca được đóng</td><td>Bắt buộc</td></tr>
+            <tr><td>Cách ghi nhận</td><td>Agent tự động / Form nhân viên</td><td>Bắt buộc</td></tr>
+            <tr><td>Ghi chú</td><td>Thông tin thêm</td><td>Tuỳ chọn</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-9">9. Business Rules</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Quy tắc</th><th>Tại sao quan trọng</th></tr></thead>
+          <tbody>
+            <tr><td>BR-1</td><td>Tra cứu ưu tiên kho lịch sử sự cố, bổ sung bằng Internet; luôn nêu nguồn (mã bản ghi / URL)</td><td>Truy vết, tin cậy, tận dụng tri thức đã tích luỹ</td></tr>
+            <tr><td>BR-2</td><td>Tác vụ <strong>cần quyền quản trị/quyền hệ thống</strong> (xem §9.1) → KHÔNG hướng dẫn tự làm, chuyển cấp ngay</td><td>An toàn, đúng thẩm quyền, tránh nhân viên tự thao tác rủi ro</td></tr>
+            <tr><td>BR-3</td><td>Lỗi phần cứng cần can thiệp vật lý → cảnh báo an toàn + chuyển cấp</td><td>An toàn cho nhân viên &amp; thiết bị</td></tr>
+            <tr><td>BR-4</td><td>Tối đa <strong>3 vòng</strong> hướng dẫn (1 vòng = 1 giải pháp hoàn chỉnh, có thể gồm nhiều bước); sau 3 vòng chưa xong → chuyển cấp</td><td>Tránh vòng lặp vô ích, chuyển đúng người kịp thời</td></tr>
+            <tr><td>BR-5</td><td>Chuyển cấp = tổng hợp <strong>ticket chuẩn</strong> gửi HR qua tài khoản dịch vụ trên MS Teams</td><td>Chuyển cấp có ngữ cảnh, một đầu mối nhất quán</td></tr>
+            <tr><td>BR-6</td><td>Khắc phục thành công → ghi sự cố vào lịch sử (triệu chứng, giải pháp, kết quả); ca tự xử lý Agent ghi tự động, ca escalate ghi qua <strong>form nhân viên điền</strong> sau khi HR/IT xử lý xong</td><td>Tích lũy tri thức cho lần sau + phân tích, đóng vòng cho cả ca escalate</td></tr>
+            <tr><td>BR-7</td><td><strong>RBAC:</strong> chỉ vai trò HR (và vai trò được cấp) truy cập tổng hợp/dashboard; nhân viên chỉ thấy sự cố của mình</td><td>Bảo mật dữ liệu, đúng vai trò</td></tr>
+            <tr><td>BR-8</td><td>Dữ liệu gửi ra Internet phải ẩn danh (không lộ PII/thông tin nhạy cảm)</td><td>Tuân thủ PDPD, an toàn dữ liệu nội bộ</td></tr>
+          </tbody>
+        </table></div>
+        <blockquote><strong>Tiêu chí một lỗi được chuyển cấp HR:</strong> (1) là tác vụ cần quyền (§9.1); (2) phần cứng cần can thiệp vật lý; (3) tài khoản/an ninh; (4) đã qua 3 vòng chưa xong; (5) mức khẩn cấp nghiêm trọng / có rủi ro an toàn.</blockquote>
+
+        <h3 id="sec-9-1">9.1 Danh mục tác vụ CẦN QUYỀN → chuyển cấp cho HR ngay (không hướng dẫn tự làm)</h3>
+        <blockquote>Cơ sở: thao tác cần quyền quản trị cục bộ (local administrator) / quyền hệ thống trên Windows; nhân viên là người dùng thường (standard user) không đủ quyền. Agent phát hiện ở bước phân loại và chuyển cấp sớm (BR-2).</blockquote>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Nhóm</th><th>Tác vụ ví dụ</th><th>Vì sao cần quyền</th></tr></thead>
+          <tbody>
+            <tr><td>Cài đặt phần mềm/trình điều khiển</td><td>Cài/gỡ/cập nhật ứng dụng, trình điều khiển ngoài Microsoft Store</td><td>Cần quyền quản trị cục bộ để ghi vào hệ thống</td></tr>
+            <tr><td>Hệ điều hành</td><td>Cài lại / nâng cấp Windows, tạo lại ảnh máy, cập nhật hệ điều hành lớn</td><td>Thay đổi cấp hệ thống</td></tr>
+            <tr><td>Cấu hình hệ thống toàn cục</td><td>Sửa Registry, Group Policy, dịch vụ Windows, biến môi trường hệ thống</td><td>Ảnh hưởng toàn máy</td></tr>
+            <tr><td>Mạng</td><td>Đổi IP tĩnh/DNS, cấu hình VPN/proxy/tường lửa, cài chứng chỉ mạng</td><td>Cần quyền quản trị mạng/máy</td></tr>
+            <tr><td>Tài khoản &amp; quyền</td><td>Tạo/sửa/xoá tài khoản, đổi quyền, đặt lại mật khẩu domain/Entra ID, cấp lại MFA</td><td>Quản trị định danh</td></tr>
+            <tr><td>Ổ đĩa &amp; mã hoá</td><td>Định dạng/phân vùng ổ đĩa, bật/tắt BitLocker</td><td>Thao tác cấp thiết bị</td></tr>
+            <tr><td>Cấp quyền truy cập</td><td>Cấp/thu quyền thư mục, ứng dụng, giấy phép sử dụng</td><td>Quản trị tài nguyên/RBAC</td></tr>
+            <tr><td>Phần cứng vật lý</td><td>Thay các loại linh kiện/RAM/ổ cứng/pin/màn hình, kiểm tra linh kiện</td><td>Cần NCC/kỹ thuật, an toàn</td></tr>
+            <tr><td>An ninh</td><td>Nghi nhiễm mã độc, tài khoản bị khoá, sự cố an ninh</td><td>Cần đội chuyên trách</td></tr>
+          </tbody>
+        </table></div>
+        <blockquote><strong>Ngược lại</strong> — các tác vụ ở phạm vi người dùng (Agent được hướng dẫn tự làm): kết nối Wi-Fi có sẵn, ghép Bluetooth, xoá bộ nhớ đệm/khởi động lại ứng dụng hoặc máy, đổi cài đặt cá nhân (hình nền, ngôn ngữ, bàn phím), cập nhật ứng dụng từ Microsoft Store, đăng nhập lại tài khoản, xử lý lỗi Office cơ bản.</blockquote>
+
+        <h2 id="sec-10">10. Validation &amp; Constraints</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Quy tắc</th><th>Mô tả</th><th>Xử lý</th></tr></thead>
+          <tbody>
+            <tr><td>V-1</td><td>Thiếu trường bắt buộc</td><td>Không đủ thông tin phân loại</td><td>Hỏi bổ sung, giới hạn số lượt</td></tr>
+            <tr><td>V-2</td><td>Lỗi phần cứng nhưng thiếu mã thiết bị</td><td>Không định danh được thiết bị</td><td>Bắt buộc hỏi mã thiết bị trước khi tiếp</td></tr>
+            <tr><td>V-3</td><td>Không tìm thấy trong lịch sử lẫn Internet</td><td>Không có hướng dẫn tin cậy</td><td>Thông báo + chuyển cấp, đánh dấu để làm giàu lịch sử</td></tr>
+            <tr><td>V-4</td><td>Lỗi nguy hiểm an toàn (vd pin phồng)</td><td>Cần cảnh báo trước</td><td>Cảnh báo an toàn + chuyển cấp ưu tiên</td></tr>
+            <tr><td>V-5</td><td>Người hỏi không có quyền xem tổng hợp</td><td>Nhân viên truy vấn dashboard</td><td>Từ chối theo RBAC, chỉ trả về sự cố của chính họ</td></tr>
+            <tr><td>V-6</td><td>Quá 3 vòng hướng dẫn</td><td>Vượt ngưỡng tự phục vụ</td><td>Dừng hướng dẫn, chuyển sang chuyển cấp</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-11">11. UI/UX</h2>
+        <h3>11.1 Trò chuyện 1:1 với Agent (cổng chat web)</h3>
+        <p>Nhân viên nhắn báo lỗi; Agent phản hồi bổ sung &amp; hướng dẫn theo lượt.</p>
+        <h3>11.2 Biểu mẫu/luồng báo lỗi có cấu trúc</h3>
+        <p>Thu thập đủ 5 trường (loại lỗi, mã thiết bị nếu phần cứng, thời điểm, triệu chứng, mức khẩn cấp) — dạng biểu mẫu hoặc hỏi tuần tự.</p>
+        <h3>11.3 Hướng dẫn từng bước</h3>
+        <p>Trình bày từng bước rõ ràng; xác nhận kết quả trước khi sang bước tiếp; hiển thị đang ở vòng mấy / còn mấy vòng.</p>
+        <h3>11.4 Ticket chuyển cấp (gửi HR)</h3>
+        <p>Tổng hợp: thông tin thiết bị + triệu chứng + mức khẩn cấp + các bước đã thử + lý do chuyển cấp; gửi tới HR qua tài khoản dịch vụ trên MS Teams.</p>
+        <h3>11.5 Dashboard cho HR (RBAC)</h3>
+        <p>HR trò chuyện hỏi tổng hợp → Agent trả về dashboard (số ca, theo loại/thiết bị/thời gian, tỉ lệ tự xử lý vs chuyển cấp…) + bản tóm tắt phân tích.</p>
+        <h3>11.6 Form đóng ca escalate (nhân viên điền)</h3>
+        <p>Sau khi HR/IT xử lý xong, <strong>HR thông báo cho nhân viên</strong> (qua MS Teams hoặc trực tiếp) biết vấn đề đã được xử lý. Nhân viên quay lại cổng chat web thông báo với Agent "đã xử lý" → Agent cùng nhân viên điền form đóng ca: cách đã xử lý, kết quả (đã xong/chưa), ghi chú → ghi vào lịch sử sự cố. Thông tin ca (thiết bị, triệu chứng, các bước đã thử) được điền sẵn từ ticket, nhân viên chỉ bổ sung phần kết quả.</p>
+
+        <h2 id="sec-12">12. Requirements</h2>
+        <h3 id="sec-12-1">12.1 Functional Requirements</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Tính năng</th><th>Ưu tiên</th></tr></thead>
+          <tbody>
+            <tr><td>F-1</td><td>Nhận báo lỗi có cấu trúc trên cổng chat web (5 trường)</td><td>Bắt buộc</td></tr>
+            <tr><td>F-2</td><td>Hỏi bổ sung trường còn thiếu</td><td>Bắt buộc</td></tr>
+            <tr><td>F-3</td><td>Phân loại + phát hiện chuyển cấp sớm (tác vụ cần quyền / nghiêm trọng)</td><td>Bắt buộc</td></tr>
+            <tr><td>F-4</td><td>Tra cứu kho lịch sử sự cố + Internet, nêu nguồn</td><td>Bắt buộc</td></tr>
+            <tr><td>F-5</td><td>Hướng dẫn từng bước có xác nhận, giới hạn 3 vòng</td><td>Bắt buộc</td></tr>
+            <tr><td>F-6</td><td>Tổng hợp ticket &amp; gửi HR qua tài khoản dịch vụ MS Teams</td><td>Bắt buộc</td></tr>
+            <tr><td>F-7</td><td>Ghi sự cố vào lịch sử sau khi khắc phục thành công (ca tự xử lý)</td><td>Bắt buộc</td></tr>
+            <tr><td>F-7b</td><td>Khi sự cố được xử lý xong nhân viên báo "đã fix", sẽ tạo Form đóng ca cho nhân viên điền → ghi lịch sử (ca chuyển cấp)</td><td>Bắt buộc</td></tr>
+            <tr><td>F-8</td><td>RBAC phân quyền Nhân viên / HR</td><td>Bắt buộc</td></tr>
+            <tr><td>F-9</td><td>Tạo dashboard + bản tóm tắt phân tích cho HR</td><td>Bắt buộc</td></tr>
+            <tr><td>F-10</td><td>Ẩn danh dữ liệu trước khi gửi Internet</td><td>Nên có</td></tr>
+            <tr><td>F-11</td><td>Gợi ý chuyển PolicyBot khi ngoài phạm vi</td><td>Nên có</td></tr>
+          </tbody>
+        </table></div>
+        <h3 id="sec-12-2">12.2 Non-functional Requirements</h3>
+        <ul>
+          <li><strong>Tốc độ:</strong> Hướng dẫn đầu tiên trong dưới 1 phút.</li>
+          <li><strong>Tin cậy:</strong> Tra cứu có nguồn (mã bản ghi / URL); ngưỡng chính xác cần chốt.</li>
+          <li><strong>Bảo mật:</strong> RBAC chặt; ẩn danh dữ liệu gửi Internet; tuân thủ PDPD.</li>
+          <li><strong>Mở rộng:</strong> Kho lịch sử lớn dần không cần sửa luồng xử lý; có thể bổ sung SOP sau này như nguồn ưu tiên.</li>
+          <li><strong>Vận hành:</strong> Ghi mọi ca đã xử lý; thu thập số liệu phân tích mức độ sử dụng.</li>
+          <li><strong>Tích hợp:</strong> Cổng chat web nội bộ + MS Teams (kênh chuyển cấp) trên tenant M365 của NOIS + kho lịch sử.</li>
+        </ul>
+
+        <h2 id="sec-13">13. Acceptable Criteria</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Tiêu chí</th><th>Hành vi mong đợi</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Báo lỗi có cấu trúc (F-1, V-1)</td><td>Thiếu mã thiết bị cho lỗi phần cứng → Agent hỏi bổ sung trước khi phân loại</td></tr>
+            <tr><td>2</td><td>Chuyển cấp sớm khi cần quyền (F-3, BR-2)</td><td>"Cần cài lại Windows" → không hướng dẫn tự làm, tổng hợp ticket gửi HR ngay</td></tr>
+            <tr><td>3</td><td>Tra cứu lịch sử + Internet (F-4)</td><td>"Máy không kết nối Wi-Fi" → tra lịch sử tương tự trước, bổ sung Internet, hướng dẫn có nêu nguồn</td></tr>
+            <tr><td>4</td><td>Giới hạn 3 vòng (F-5, BR-4)</td><td>Sau 3 vòng chưa xong → dừng, chuyển cấp qua ticket</td></tr>
+            <tr><td>5</td><td>Ticket qua MS Teams (F-6, BR-5)</td><td>Ticket đầy đủ ngữ cảnh được gửi tới HR từ tài khoản dịch vụ</td></tr>
+            <tr><td>6</td><td>Ghi lịch sử (F-7, BR-6)</td><td>Khắc phục xong → 1 bản ghi sự cố được lưu (triệu chứng, giải pháp, kết quả)</td></tr>
+            <tr><td>7</td><td>RBAC (F-8, BR-7, V-5)</td><td>Nhân viên hỏi tổng hợp toàn công ty → bị từ chối; HR hỏi → nhận dashboard</td></tr>
+            <tr><td>8</td><td>Dashboard (F-9)</td><td>HR hỏi "tháng này lỗi gì nhiều nhất" → biểu đồ + bản tóm tắt phân tích</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="sec-14">14. Phụ lục — Glossary</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Thuật ngữ</th><th>Định nghĩa</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Phân loại (Triage)</strong></td><td>Phân loại lỗi để chọn nhánh xử lý phù hợp</td></tr>
+            <tr><td><strong>Chuyển cấp (Escalate)</strong></td><td>Chuyển vấn đề lên HR/IT/NCC khi vượt khả năng tự xử lý hoặc cần quyền</td></tr>
+            <tr><td><strong>Ticket</strong></td><td>Bản tổng hợp thông tin sự cố Agent gửi HR qua MS Teams khi chuyển cấp</td></tr>
+            <tr><td><strong>Tài khoản dịch vụ</strong></td><td>Tài khoản chuyên dụng trên MS Teams làm danh tính gửi ticket</td></tr>
+            <tr><td><strong>Cổng chat web</strong></td><td>Giao diện trò chuyện nội bộ nhân viên dùng để tương tác với Agent</td></tr>
+            <tr><td><strong>Kho lịch sử sự cố</strong></td><td>CSDL các ca đã xử lý; nguồn tra cứu + phân tích</td></tr>
+            <tr><td><strong>RBAC</strong></td><td>Role-Based Access Control — phân quyền theo vai trò (Nhân viên / HR)</td></tr>
+            <tr><td><strong>Tác vụ cần quyền</strong></td><td>Thao tác đòi hỏi quyền quản trị/quyền hệ thống → luôn chuyển cấp (xem §9.1)</td></tr>
+            <tr><td><strong>NCC</strong></td><td>Nhà cung cấp (xử lý phần cứng)</td></tr>
+            <tr><td><strong>PolicyBot</strong></td><td>Agent xử lý câu hỏi chính sách/HR (ngoài phạm vi UC này)</td></tr>
+            <tr><td><strong>PDPD</strong></td><td>Nghị định bảo vệ dữ liệu cá nhân</td></tr>
+          </tbody>
+        </table></div>
+
+        <hr/>
+        <p><em>— End of UC-TSA-01 v0.2 —</em><br/><em>Để đề xuất chỉnh sửa, liên hệ AIQ.</em></p>
+      </article>
+    </main>
+  </div>
+  <script>
+    const zoomState = new Map();
+    function setZoom(id, next) {
+      const node = document.getElementById(id);
+      if (!node) return;
+      const value = Math.max(0.55, Math.min(2.4, next));
+      zoomState.set(id, value);
+      node.style.transform = `scale(${value})`;
+      const baseW = node.querySelector('svg')?.getAttribute('viewBox')?.split(' ')[2] || 1120;
+      const baseH = node.querySelector('svg')?.getAttribute('viewBox')?.split(' ')[3] || 420;
+      node.style.marginRight = `${(value - 1) * Number(baseW)}px`;
+      node.style.marginBottom = `${(value - 1) * Number(baseH)}px`;
+    }
+    document.addEventListener('click', (event) => {
+      const target = event.target.closest('button');
+      if (!target) return;
+      const inId = target.getAttribute('data-zoom-in');
+      const outId = target.getAttribute('data-zoom-out');
+      const resetId = target.getAttribute('data-zoom-reset');
+      if (inId) setZoom(inId, (zoomState.get(inId) || 1) + 0.15);
+      if (outId) setZoom(outId, (zoomState.get(outId) || 1) - 0.15);
+      if (resetId) setZoom(resetId, 1);
+    });
+  </script>
+</body>
+</html>

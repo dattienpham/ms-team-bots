@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 import pytest
-from policybot.audit_log import write_escalation_log, EscalationLogEntry
+from shared.audit_log import write_escalation_log, EscalationLogEntry
 
 
 TEST_LOG_DIR = Path.cwd() / ".tmp-test-logs"

@@ -10,12 +10,6 @@ WELCOME_MESSAGE = "\n".join([
     "- Câu hỏi mơ hồ → tôi sẽ hỏi lại để làm rõ",
     "- Câu vượt phạm vi tài liệu → tôi đề xuất gửi yêu cầu cho HR",
     "",
-    "**Lệnh hỗ trợ:**",
-    "- **/reset** — Bắt đầu cuộc trò chuyện mới",
-    "- **/ticket** — Gửi yêu cầu hỗ trợ trực tiếp cho HR",
-    "- **/direct <câu hỏi>** — Trả lời thẳng, không clarify",
-    "",
-    "**Lưu ý về dữ liệu:** Lịch sử hội thoại của bạn được lưu tạm 24h trong bộ nhớ bot, "
-    "và được đưa vào ticket HR khi bạn xác nhận escalate. Gõ **/reset** để xoá lịch sử "
-    "hội thoại hiện tại.",
+    "**Lưu ý về dữ liệu:** Lịch sử hội thoại của bạn được lưu tạm 24h trong bộ nhớ bot "
+    "và được đưa vào ticket HR khi bạn xác nhận escalate.",
 ])

@@ -110,7 +110,7 @@ async def _send_via_smtp(subject: str, html_body: str, to_email: str) -> bool:
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
 
     if not smtp_user:
-        print("[Ticket] SMTP_USER chưa được cấu hình")
+        print("[Ticket] SMTP_USER not configured")
         return False
 
     message = (
@@ -136,7 +136,7 @@ async def send_ticket_to_hr(ticket: TicketInfo) -> bool:
     """Send HR ticket. Tries Graph API first, falls back to SMTP."""
     hr_email = os.getenv("HR_EMAIL", "")
     if not hr_email:
-        print("[Ticket] HR_EMAIL chưa được cấu hình")
+        print("[Ticket] HR_EMAIL not configured")
         return False
 
     log_text = format_log_for_ticket(ticket["conversationId"])
@@ -149,13 +149,13 @@ async def send_ticket_to_hr(ticket: TicketInfo) -> bool:
         try:
             ok = await _send_via_graph(subject, html_body, hr_email)
             if ok:
-                print(f"[Ticket] Gửi qua Graph API: {ticket['userName']}")
+                print(f"[Ticket] Sent via Graph API: {ticket['userName']}")
                 return True
-            print("[Ticket] Graph API không đủ config, thử SMTP...")
+            print("[Ticket] Graph API missing config, falling back to SMTP...")
         except Exception as e:
             print(f"[Ticket] Graph API error: {e}, thử SMTP...")
 
     ok = await _send_via_smtp(subject, html_body, hr_email)
     if ok:
-        print(f"[Ticket] Gửi qua SMTP: {ticket['userName']}")
+        print(f"[Ticket] Sent via SMTP: {ticket['userName']}")
     return ok

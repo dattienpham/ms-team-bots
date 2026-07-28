@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HLS-TSA-02 — Teams Bot Adapter</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #11182a;
+      --panel-2: #151f34;
+      --text: #e7edf7;
+      --muted: #9fb0c7;
+      --line: #27344f;
+      --accent: #63e6be;
+      --accent-2: #8ab4ff;
+      --warn: #ffd166;
+      --danger: #ff7b7b;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.58;
+    }
+    a { color: inherit; }
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 32px 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar h2 { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 24px 0 8px; }
+    .sidebar h2:first-child { margin-top: 0; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li a {
+      display: block; padding: 5px 10px; border-radius: 6px;
+      font-size: .85rem; color: var(--muted); text-decoration: none;
+    }
+    .sidebar li a:hover { background: var(--panel-2); color: var(--text); }
+    .main { padding: 48px 56px; max-width: 900px; }
+    h1 { font-size: 1.9rem; margin: 0 0 6px; }
+    .meta { color: var(--muted); font-size: .85rem; margin-bottom: 36px; }
+    h2 { font-size: 1.15rem; margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    h3 { font-size: .95rem; margin: 24px 0 10px; color: var(--accent-2); }
+    p { margin: 0 0 14px; }
+    ul, ol { padding-left: 20px; margin: 0 0 14px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+      font-size: .82em;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    pre {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: .82rem;
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+    pre code { background: none; border: none; padding: 0; font-size: inherit; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: .88rem; }
+    th { text-align: left; padding: 9px 12px; background: var(--panel-2); color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .badge {
+      display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; padding: 2px 8px; border-radius: 20px;
+    }
+    .badge-warn { background: rgba(255,209,102,.15); color: var(--warn); }
+    .badge-ok   { background: rgba(99,230,190,.15);  color: var(--accent); }
+    .badge-info { background: rgba(138,180,255,.15); color: var(--accent-2); }
+    .arch-box {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: .82rem;
+      line-height: 1.9;
+      margin: 0 0 20px;
+      white-space: pre;
+    }
+    .block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin: 0 0 20px;
+    }
+    .block-warn { border-left: 3px solid var(--warn); }
+    .block-info { border-left: 3px solid var(--accent-2); }
+  </style>
+</head>
+
+<body>
+<div class="shell">
+
+  <nav class="sidebar">
+    <h2>HLS-TSA-02</h2>
+    <ul>
+      <li><a href="#overview">Tổng quan</a></li>
+      <li><a href="#arch">Kiến trúc</a></li>
+      <li><a href="#flow">Luồng hoạt động</a></li>
+      <li><a href="#components">Components</a></li>
+      <li><a href="#env">Env vars</a></li>
+      <li><a href="#azure-setup">Azure setup</a></li>
+      <li><a href="#blocking">Blocking dependency</a></li>
+      <li><a href="#verify">Verification</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+    <h1>HLS-TSA-02 — Teams Bot Adapter</h1>
+    <p class="meta">Phiên bản 1.0 — 2026-07-09 &nbsp;·&nbsp; AIQ Team</p>
+
+    <h2 id="overview">1. Tổng quan</h2>
+    <p>
+      Nhân viên muốn tương tác với Technical Support Agent trực tiếp trên <strong>MS Teams</strong> thay vì qua web portal.
+      Không thể edit repo <code>aiquinta-platform</code>.
+    </p>
+    <p>
+      Giải pháp: tạo container mới <code>aiquintabot</code> làm <strong>bot-adapter</strong> — nhận message từ Teams qua Azure Bot Service,
+      forward tới <code>aiquinta-platform</code> SSE API, tổng hợp response và trả về Teams.
+    </p>
+
+    <h2 id="arch">2. Kiến trúc</h2>
+    <div class="arch-box">Nhân viên (Teams)
+      │
+      ▼
+Azure Bot Service  ←──── channel adapter (Microsoft managed)
+      │
+      │  POST /api/messages  (Bot Framework Activity JSON)
+      ▼
+aiquintabot  (Container App mới — port 3980)
+      │
+      │  POST /v1/runs/{agent_type}   Authorization: Bearer &lt;JWT&gt;
+      │  Accept: text/event-stream
+      ▼
+aiquinta-platform  (SSE stream — AG-UI protocol)
+      │
+      │  data: {"type":"TextMessageContent","delta":"..."}
+      ▼
+aiquintabot  accumulates deltas → send_activity(full_text)
+      │
+      ▼
+Azure Bot Service → MS Teams → Nhân viên</div>
+
+    <h2 id="flow">3. Luồng hoạt động</h2>
+    <ol>
+      <li>Nhân viên gửi message trên Teams</li>
+      <li>Azure Bot Service POST activity JSON tới <code>/api/messages</code> trên <code>aiquintabot</code></li>
+      <li><code>AiquintaBot.on_message_activity()</code> strip mention, lấy <code>thread_id</code> từ in-memory map</li>
+      <li>Gửi <em>typing indicator</em> về Teams</li>
+      <li>POST tới <code>aiquinta-platform /v1/runs/{agent_type}</code> với JWT header</li>
+      <li>Consume SSE stream — gom tất cả <code>TextMessageContent.delta</code></li>
+      <li>Gửi <code>send_activity(full_text)</code> về Teams</li>
+    </ol>
+
+    <h2 id="components">4. Components</h2>
+
+    <h3>Files mới trong repo <code>internal-chatbot-ms-team</code></h3>
+    <table>
+      <tr><th>File</th><th>Mô tả</th></tr>
+      <tr><td><code>agents/aiquintabot/__init__.py</code></td><td>Empty package marker</td></tr>
+      <tr><td><code>agents/aiquintabot/app.py</code></td><td>aiohttp server + BotFrameworkAdapter, POST /api/messages, port 3980</td></tr>
+      <tr><td><code>agents/aiquintabot/bot.py</code></td><td>AiquintaBot(ActivityHandler) — SSE client, thread_id registry, typing indicator</td></tr>
+      <tr><td><code>Dockerfile.aiquintabot</code></td><td>python:3.11-slim, botbuilder-core, aiohttp, python-dotenv</td></tr>
+    </table>
+
+    <h3>Session continuity</h3>
+    <p>
+      In-memory <code>dict[str, str]</code> mapping <code>teams_conversation_id → aiquinta_thread_id</code>.
+      Thread ID được generate (<code>uuid4()</code>) lần đầu mỗi conversation, reuse sau đó.
+      Restart container sẽ reset thread — acceptable cho MVP.
+    </p>
+
+    <h3>SSE consumption</h3>
+    <p>
+      Dùng <code>aiohttp.ClientSession</code> + <code>async for raw in r.content</code>.
+      Parse <code>data: {...}</code> lines, accumulate <code>TextMessageContent.delta</code>.
+      Gửi 1 lần về Teams sau khi stream kết thúc (không streaming partial — Bot Framework không hỗ trợ).
+      <code>RunError</code> event → gửi thông báo lỗi về Teams.
+    </p>
+
+    <h2 id="env">5. Env vars</h2>
+    <table>
+      <tr><th>Var</th><th>Giá trị</th><th>Nguồn</th></tr>
+      <tr><td><code>MICROSOFT_APP_ID</code></td><td>Azure Bot registration app ID</td><td>Azure Portal → Bot Services</td></tr>
+      <tr><td><code>MICROSOFT_APP_PASSWORD</code></td><td>Azure Bot client secret</td><td>Azure Portal → Bot Services</td></tr>
+      <tr><td><code>MICROSOFT_APP_TENANT_ID</code></td><td>Azure AD tenant ID</td><td>Azure Portal</td></tr>
+      <tr><td><code>AIQUINTA_BASE_URL</code></td><td>URL gateway aiquinta-platform</td><td>Team aiquinta-platform</td></tr>
+      <tr><td><code>AIQUINTA_AGENT_TYPE</code></td><td>Agent type (vd: <code>hr_agent</code>)</td><td>Team aiquinta-platform</td></tr>
+      <tr><td><code>AIQUINTA_SERVICE_TOKEN</code></td><td>WorkOS RS256 JWT — service account</td><td><span class="badge badge-warn">Cần xin</span> team aiquinta-platform</td></tr>
+      <tr><td><code>PORT</code></td><td><code>3980</code></td><td>Default</td></tr>
+    </table>
+
+    <h2 id="azure-setup">6. Azure setup</h2>
+    <ol>
+      <li>Azure Portal → <strong>Bot Services</strong> → Create → chọn Single Tenant → lấy <code>MICROSOFT_APP_ID</code> + <code>MICROSOFT_APP_PASSWORD</code></li>
+      <li>Build image: <code>az acr build --registry hrusecaseacr --image aiquintabot:latest --file Dockerfile.aiquintabot .</code></li>
+      <li>Tạo Container App <code>aiquintabot</code> (hr-use-case, southeastasia, port 3980, external ingress)</li>
+      <li>Bot → <strong>Channels</strong> → MS Teams → bật channel</li>
+      <li>Bot → <strong>Configuration</strong> → Messaging endpoint: <code>https://aiquintabot.victorioushill-89a35b65.southeastasia.azurecontainerapps.io/api/messages</code></li>
+    </ol>
+
+    <div class="block block-info">
+      <strong>Tại sao cần add Teams channel?</strong><br>
+      Azure Bot Service là router trung gian. Teams channel = "bật cổng nhận message từ Teams".
+      Không add channel → Bot chỉ chạy trên Web Chat test, không nhận được message từ nhân viên trên Teams.
+    </div>
+
+    <h2 id="blocking">7. Blocking dependency</h2>
+    <div class="block block-warn">
+      <strong>⚠ Cần trước khi deploy:</strong> <code>AIQUINTA_SERVICE_TOKEN</code> — WorkOS service account JWT.
+      Cần liên hệ team quản lý <code>aiquinta-platform</code> để được cấp.<br><br>
+      Code có thể build và deploy trước, set token vào env var sau khi nhận được.
+    </div>
+
+    <h2 id="verify">8. Verification</h2>
+    <ol>
+      <li>Deploy container → logs thấy <em>"AiquintaBot đang chạy tại port 3980"</em></li>
+      <li>Azure Bot → <strong>Test in Web Chat</strong> → gửi message → thấy response từ agent</li>
+      <li>Thêm Teams channel → mở Teams → chat với bot → nhận response đúng</li>
+    </ol>
+  </main>
+
+</div>
+</body>
+</html>

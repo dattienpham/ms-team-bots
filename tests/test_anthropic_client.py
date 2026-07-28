@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 import pytest
-from policybot.anthropic_client import (
+from shared.anthropic_client import (
     load_system_prompt,
     _reset_system_prompt_cache,
 )
@@ -38,7 +38,7 @@ def test_caches_after_first_load(tmp_path, monkeypatch):
     assert load_system_prompt() == "changed"
 
 
-from policybot.anthropic_client import format_retrieved_chunks
+from shared.anthropic_client import format_retrieved_chunks
 
 
 class TestFormatRetrievedChunks:

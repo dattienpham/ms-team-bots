@@ -1,7 +1,7 @@
 """Tests for PDF ingestion (parse + chunk)."""
 import pytest
 from pathlib import Path
-from policybot.ingest import parse_pdf_to_chunks, Chunk
+from shared.ingest import parse_pdf_to_chunks, Chunk
 
 FIXTURE_PDF = Path(__file__).parent / "fixtures" / "sample-policy.pdf"
 

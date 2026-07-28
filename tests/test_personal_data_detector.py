@@ -1,6 +1,6 @@
 """Tests for BR-13 personal data hard-block gate."""
 import pytest
-from policybot.personal_data_detector import is_personal_data_question
+from shared.personal_data_detector import is_personal_data_question
 
 
 class TestIsPersonalDataQuestion:

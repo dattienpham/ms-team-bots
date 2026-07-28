@@ -1,6 +1,6 @@
 """Tests for PolicyBot pure helpers."""
 import pytest
-from policybot.bot import (
+from agents.policybot.bot import (
     parse_llm_reply,
     normalize_confirm_input,
     build_llm_history,
@@ -8,44 +8,44 @@ from policybot.bot import (
 
 
 class TestParseLlmReply:
-    def test_parses_answer_tag(self):
-        r = parse_llm_reply("[ANSWER]Chào bạn!")
+    def test_no_marker_returns_answer(self):
+        r = parse_llm_reply("Chào bạn! Mình có thể giúp gì?")
         assert r["action"] == "ANSWER"
-        assert r["body"] == "Chào bạn!"
+        assert r["body"] == "Chào bạn! Mình có thể giúp gì?"
 
-    def test_parses_clarify_tag(self):
-        r = parse_llm_reply("[CLARIFY]Bạn đang hỏi về BHYT hay BHXH?")
-        assert r["action"] == "CLARIFY"
-        assert r["body"] == "Bạn đang hỏi về BHYT hay BHXH?"
-
-    def test_parses_confirm_tag(self):
-        r = parse_llm_reply("[CONFIRM]Tôi hiểu bạn đang hỏi về thai sản. Đúng không?")
-        assert r["action"] == "CONFIRM"
-        assert r["body"] == "Tôi hiểu bạn đang hỏi về thai sản. Đúng không?"
-
-    def test_parses_escalate_tag(self):
-        r = parse_llm_reply("[ESCALATE]Câu hỏi vượt phạm vi tài liệu.")
+    def test_marker_at_end_returns_escalate(self):
+        r = parse_llm_reply("Tôi không tìm thấy thông tin này. Bạn có muốn gửi HR không?<!--ESCALATE-->")
         assert r["action"] == "ESCALATE"
-        assert r["body"] == "Câu hỏi vượt phạm vi tài liệu."
+        assert r["body"] == "Tôi không tìm thấy thông tin này. Bạn có muốn gửi HR không?"
 
-    def test_defaults_to_answer_when_no_tag(self):
-        r = parse_llm_reply("Đây là câu trả lời không có tag.")
+    def test_marker_strips_cleanly_no_trailing_whitespace_in_body(self):
+        r = parse_llm_reply("Câu hỏi vượt phạm vi.<!--ESCALATE-->")
+        assert r["body"] == "Câu hỏi vượt phạm vi."
+
+    def test_marker_with_trailing_newline(self):
+        r = parse_llm_reply("Gửi HR nhé?<!--ESCALATE-->\n")
+        assert r["action"] == "ESCALATE"
+        assert r["body"] == "Gửi HR nhé?"
+
+    def test_multiple_markers_all_stripped(self):
+        r = parse_llm_reply("Text.<!--ESCALATE-->Extra.<!--ESCALATE-->")
+        assert r["action"] == "ESCALATE"
+        assert "<!--ESCALATE-->" not in r["body"]
+
+    def test_no_marker_strips_whitespace(self):
+        r = parse_llm_reply("  Câu trả lời.  ")
         assert r["action"] == "ANSWER"
-        assert r["body"] == "Đây là câu trả lời không có tag."
+        assert r["body"] == "Câu trả lời."
 
-    def test_handles_leading_whitespace(self):
-        r = parse_llm_reply("  \n  [ANSWER]Trả lời sau whitespace.")
+    def test_empty_string_returns_answer(self):
+        r = parse_llm_reply("")
         assert r["action"] == "ANSWER"
-        assert r["body"] == "Trả lời sau whitespace."
+        assert r["body"] == ""
 
-    def test_is_case_insensitive(self):
-        r = parse_llm_reply("[answer]chào")
-        assert r["action"] == "ANSWER"
-        assert r["body"] == "chào"
-
-    def test_strips_body_whitespace(self):
-        r = parse_llm_reply("[CLARIFY]   hỏi gì đó   ")
-        assert r["body"] == "hỏi gì đó"
+    def test_marker_only_returns_empty_body(self):
+        r = parse_llm_reply("<!--ESCALATE-->")
+        assert r["action"] == "ESCALATE"
+        assert r["body"] == ""
 
 
 class TestNormalizeConfirmInput:

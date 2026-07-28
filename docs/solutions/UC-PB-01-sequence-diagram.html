@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolicyBot · Luồng xử lý</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      background: #e8edf5;
+      min-height: 100vh;
+      padding: 36px 20px;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 48px rgba(0, 0, 0, 0.14);
+    }
+
+    /* ── COVER ── */
+    .cover {
+      background: linear-gradient(145deg, #0b1a3d 0%, #0f2255 55%, #082040 100%);
+      padding: 40px 60px 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -70px;
+      right: -70px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(8, 145, 178, 0.2) 0%, transparent 70%);
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: rgba(8, 145, 178, 0.22);
+      border: 1px solid rgba(8, 145, 178, 0.5);
+      color: #7ecfea;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .cover h1 {
+      font-size: 28px;
+      font-weight: 900;
+      color: #e8f4ff;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .accent {
+      color: #63e6be;
+    }
+
+    .cover-sub {
+      font-size: 13.5px;
+      color: #7a9ab8;
+      position: relative;
+    }
+
+    /* ── DIAGRAM CANVAS ── */
+    .canvas {
+      background: #f4f7fb;
+      padding: 44px 52px 48px;
+    }
+
+    /* ── TOP FLOW: Employee → Teams → AI ── */
+    .top-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 28px;
+    }
+
+    /* Person node */
+    .node-person {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .person-circle {
+      width: 76px;
+      height: 76px;
+      background: linear-gradient(145deg, #0891b2, #0369a1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(8, 145, 178, 0.35);
+    }
+
+    .node-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0d1e3d;
+      text-align: center;
+    }
+
+    .node-sublabel {
+      font-size: 10.5px;
+      color: #64748b;
+      text-align: center;
+      margin-top: -4px;
+    }
+
+    /* Arrow */
+    .arrow-h {
+      flex-shrink: 0;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Teams node */
+    .node-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 16px 22px;
+      box-shadow: 0 2px 14px rgba(8, 145, 178, 0.09);
+      min-width: 118px;
+    }
+
+    .node-box-icon {
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    /* AI Bot center node */
+    .node-ai {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(145deg, #0c1e40, #0f2a5e);
+      border: 2px solid #0891b2;
+      border-radius: 18px;
+      padding: 20px 30px;
+      box-shadow: 0 6px 28px rgba(9, 30, 66, 0.28);
+      min-width: 170px;
+    }
+
+    .node-ai-icon {
+      font-size: 44px;
+      line-height: 1;
+    }
+
+    .node-ai-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #e8f4ff;
+      text-align: center;
+    }
+
+    .node-ai-sub {
+      font-size: 10.5px;
+      color: #7ecfea;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ── SPLIT LABEL ── */
+    .split-label {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .split-label::before,
+    .split-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #cbd5e1;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    /* ── BRANCHES ── */
+    .branches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .branch {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .branch-found {
+      border-color: #93c5fd;
+    }
+
+    .branch-notfound {
+      border-color: #fcd34d;
+    }
+
+    .branch-head {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .branch-found .branch-head {
+      background: linear-gradient(90deg, #dbeafe, #eff6ff);
+    }
+
+    .branch-notfound .branch-head {
+      background: linear-gradient(90deg, #fef3c7, #fffbeb);
+    }
+
+    .branch-head-icon {
+      font-size: 22px;
+    }
+
+    .branch-head-title {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .branch-found .branch-head-title {
+      color: #1e3a8a;
+    }
+
+    .branch-notfound .branch-head-title {
+      color: #78350f;
+    }
+
+    .branch-body {
+      background: #fff;
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Visual step block */
+    .vstep {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: #f8fbff;
+      border: 1.5px solid #e2eaf4;
+      border-radius: 11px;
+      padding: 11px 13px;
+    }
+
+    .branch-notfound .vstep {
+      background: #fffdf6;
+      border-color: #fde68a33;
+    }
+
+    .vstep-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #0891b2;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .branch-notfound .vstep-badge {
+      background: #d97706;
+    }
+
+    .vstep-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .vstep-body {
+      flex: 1;
+    }
+
+    .vstep-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0d1e3d;
+    }
+
+    .vstep-desc {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    /* Down arrow between steps */
+    .step-down {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Who-handles rows inside vstep */
+    .who-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .who-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .who-chip {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .who-dept {
+      font-weight: 700;
+      color: #0d1e3d;
+      white-space: nowrap;
+    }
+
+    .who-sep {
+      color: #94a3b8;
+    }
+
+    /* Draft message block */
+    .draft {
+      background: #fefce8;
+      border: 1px dashed #f6c94a;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 6px;
+    }
+
+    .draft-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #b45309;
+      margin-bottom: 5px;
+    }
+
+    .draft-msg {
+      font-size: 11px;
+      color: #78350f;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    /* Result pill */
+    .result {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .result.good {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #166534;
+    }
+
+    .result.manual {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      color: #92400e;
+    }
+
+    .result-icon {
+      font-size: 22px;
+    }
+
+    /* ── FOOTER ── */
+    .doc-footer {
+      background: #0b1a3d;
+      color: #5a8aaa;
+      padding: 18px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .doc-footer strong {
+      color: #a8c8e0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- COVER -->
+    <div class="cover">
+      <div class="cover-badge">PolicyBot · Workflow</div>
+      <h1>PolicyBot — Workflow</h1>
+      <p class="cover-sub">Từ lúc nhắn tin trên Teams đến khi nhận được câu trả lời</p>
+    </div>
+
+    <div class="canvas">
+
+      <!-- TOP FLOW -->
+      <div class="top-flow">
+
+        <!-- Employee -->
+        <div class="node-person">
+          <div class="person-circle">
+            <svg width="42" height="46" viewBox="0 0 42 46" fill="none">
+              <circle cx="21" cy="13" r="11" fill="white" opacity="0.92" />
+              <path d="M2 46 C2 30 40 30 40 46 Z" fill="white" opacity="0.92" />
+            </svg>
+          </div>
+          <div class="node-label">Nhân viên</div>
+          <div class="node-sublabel">NOIS</div>
+        </div>
+
+        <!-- Arrow 1 -->
+        <div class="arrow-h">
+          <svg width="56" height="22" viewBox="0 0 56 22" fill="none">
+            <defs>
+              <marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">
+                <path d="M0,0 L0,7 L8,3.5 z" fill="#0891b2" />
+              </marker>
+            </defs>
+            <line x1="4" y1="11" x2="50" y2="11" stroke="#0891b2" stroke-width="2.5" marker-end="url(#a1)" />
+          </svg>
+        </div>
+
+        <!-- Teams + AI merged -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div class="node-ai"
+            style="flex-direction:row; gap:16px; align-items:center; padding:18px 28px; min-width:240px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <rect width="44" height="44" rx="10" fill="#5059C9" />
+                <text x="22" y="30" font-size="22" font-weight="900" fill="white" text-anchor="middle"
+                  font-family="'Inter',sans-serif">T</text>
+              </svg>
+              <div style="font-size:10px;color:#7ecfea;font-weight:700;">Microsoft Teams</div>
+            </div>
+            <div style="width:1px;height:52px;background:rgba(255,255,255,0.15);flex-shrink:0;"></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+                <rect x="8" y="12" width="32" height="26" rx="8" fill="#0891b2" opacity="0.9" />
+                <circle cx="17" cy="23" r="4" fill="white" />
+                <circle cx="31" cy="23" r="4" fill="white" />
+                <circle cx="17" cy="23" r="2" fill="#0369a1" />
+                <circle cx="31" cy="23" r="2" fill="#0369a1" />
+                <rect x="14" y="32" width="20" height="3" rx="1.5" fill="white" opacity="0.7" />
+                <rect x="22" y="4" width="4" height="8" rx="2" fill="#7ecfea" />
+                <circle cx="24" cy="3" r="3" fill="#63e6be" />
+              </svg>
+              <div style="font-size:10px;color:#7ecfea;font-weight:700;">Trợ lý AI</div>
+            </div>
+          </div>
+          <div class="node-label">Teams + Trợ lý AI</div>
+          <div class="node-sublabel">Nhân viên nhắn tin & AI xử lý</div>
+        </div>
+
+        <!-- Arrow 2 -->
+        <div class="arrow-h">
+          <svg width="56" height="22" viewBox="0 0 56 22" fill="none">
+            <defs>
+              <marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">
+                <path d="M0,0 L0,7 L8,3.5 z" fill="#0891b2" />
+              </marker>
+            </defs>
+            <line x1="4" y1="11" x2="50" y2="11" stroke="#0891b2" stroke-width="2.5" marker-end="url(#a3)" />
+          </svg>
+        </div>
+
+        <!-- HR Docs -->
+        <div class="node-box">
+          <div class="node-box-icon">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <rect width="44" height="44" rx="10" fill="#e0f2fe" />
+              <!-- folder -->
+              <rect x="8" y="18" width="28" height="18" rx="3" fill="#0891b2" />
+              <rect x="8" y="14" width="14" height="6" rx="3" fill="#0891b2" opacity="0.6" />
+              <!-- lines -->
+              <rect x="13" y="23" width="18" height="2" rx="1" fill="white" opacity="0.8" />
+              <rect x="13" y="28" width="14" height="2" rx="1" fill="white" opacity="0.6" />
+            </svg>
+          </div>
+          <div class="node-label">Tài liệu HR</div>
+          <div class="node-sublabel">Policy nội bộ</div>
+        </div>
+
+      </div><!-- end top-flow -->
+
+      <!-- SPLIT -->
+      <div class="split-label">
+        Kết quả tìm kiếm trong tài liệu
+      </div>
+
+      <!-- BRANCHES -->
+      <div class="branches">
+
+        <!-- ── BRANCH A: FOUND ── -->
+        <div class="branch branch-found">
+          <div class="branch-head">
+            <div class="branch-head-icon">
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+                <circle cx="13" cy="13" r="13" fill="#22c55e" />
+                <path d="M7 13 L11 17 L19 9" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="branch-head-title">Tìm thấy câu trả lời — Trả lời ngay</div>
+          </div>
+          <div class="branch-body">
+
+            <div class="vstep">
+              <div class="vstep-badge">1</div>
+              <div class="vstep-icon">📖</div>
+              <div class="vstep-body">
+                <div class="vstep-title">Đọc nội dung tài liệu phù hợp</div>
+                <div class="vstep-desc">Policy, quy chế đã được upload lên Sharepoint</div>
+              </div>
+            </div>
+
+            <div class="step-down">↓</div>
+
+            <div class="vstep">
+              <div class="vstep-badge">2</div>
+              <div class="vstep-icon">💬</div>
+              <div class="vstep-body">
+                <div class="vstep-title">Soạn câu trả lời đầy đủ, rõ ràng</div>
+                <div class="vstep-desc">Trích dẫn đúng nguồn tài liệu, không bịa thông tin</div>
+              </div>
+            </div>
+
+            <div class="step-down">↓</div>
+
+            <div class="result good">
+              <div class="result-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                  <!-- Teams icon small -->
+                  <rect width="28" height="28" rx="7" fill="#5059C9" />
+                  <text x="14" y="19" font-size="13" font-weight="900" fill="white" text-anchor="middle"
+                    font-family="'Inter',sans-serif">T</text>
+                </svg>
+              </div>
+              <div>Nhân viên nhận câu trả lời trên Teams <br><span style="font-weight:500;font-size:11px;">trong vòng 5
+                  giây</span></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── BRANCH B: NOT FOUND ── -->
+        <div class="branch branch-notfound">
+          <div class="branch-head">
+            <div class="branch-head-icon">
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+                <circle cx="13" cy="13" r="13" fill="#f59e0b" />
+                <text x="13" y="18" font-size="14" font-weight="900" fill="white" text-anchor="middle"
+                  font-family="'Inter',sans-serif">?</text>
+              </svg>
+            </div>
+            <div class="branch-head-title">Không tìm thấy — Chỉ đúng người phụ trách</div>
+          </div>
+          <div class="branch-body">
+
+            <div class="vstep">
+              <div class="vstep-badge">1</div>
+              <div class="vstep-icon">🔍</div>
+              <div class="vstep-body">
+                <div class="vstep-title">Xác định đúng bộ phận phụ trách</div>
+                <div class="who-rows">
+                  <div class="who-row">
+                    <span class="who-chip">Lương & phúc lợi</span>
+                    <span class="who-sep">→</span>
+                    <span class="who-dept">💼 C&B / Admin</span>
+                  </div>
+                  <div class="who-row">
+                    <span class="who-chip">Nghỉ phép & duyệt</span>
+                    <span class="who-sep">→</span>
+                    <span class="who-dept">📋 BOD Assistant</span>
+                  </div>
+                  <div class="who-row">
+                    <span class="who-chip">Tuyển dụng & Onboard</span>
+                    <span class="who-sep">→</span>
+                    <span class="who-dept">🧑‍💼 HR Recruiter</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-down">↓</div>
+
+            <div class="vstep">
+              <div class="vstep-badge">2</div>
+              <div class="vstep-icon">✏️</div>
+              <div class="vstep-body">
+                <div class="vstep-title">Soạn sẵn tin nhắn mẫu để hỏi</div>
+                <div class="draft">
+                  <div class="draft-tag">📋 Ví dụ — gửi BOD Assistant</div>
+                  <div class="draft-msg">"Chị ơi, em muốn xin nghỉ phép 3 ngày từ [ngày] đến [ngày]. Nhờ chị hướng dẫn
+                    thủ tục hoặc duyệt giúp em với ạ. Cảm ơn chị!"</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-down">↓</div>
+
+            <div class="result manual">
+              <div class="result-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="14" fill="#f59e0b" />
+                  <!-- person -->
+                  <circle cx="14" cy="10" r="5" fill="white" opacity="0.9" />
+                  <path d="M5 26 C5 19 23 19 23 26 Z" fill="white" opacity="0.9" />
+                </svg>
+              </div>
+              <div>Nhân viên <strong>copy tin nhắn</strong> → tự gửi cho đúng người trên Teams</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- end branches -->
+
+    </div><!-- end canvas -->
+
+    <div class="doc-footer">
+      <div><strong>AIQuinta · PolicyBot</strong> — UC-PB-01</div>
+      <div>Confidential · For internal use only · 2026-06-25</div>
+    </div>
+
+  </div>
+</body>
+
+</html>
